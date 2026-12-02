@@ -82,7 +82,7 @@ nav:
         - "Configuració d'una subzona DNS amb Linux": "dns/pindoles-formatives/configuracio-de-subzona-al-servei-dns-a-ubuntu-24.04.md"
         - "Web HTTPS amb Apache2 i Certbot": "dns/pindoles-formatives/web-https-amb-apache2-i-certbot.md"
       - "Pràctiques":
-        - "AA-Q.3.3 - Infraestructura DNS pública, subzones i web HTTPS": "dns/practiques/aa-q.3.3-infraestructura-dns-publica-subzones-i-web-https.md"
+        - "AA-Q.4.2.1 - Infraestructura DNS pública, subzones i web HTTPS": "dns/practiques/aa-q.4.2.1-infraestructura-dns-publica-subzones-i-web-https.md"
   - "SA05 · HTTP":
       - "Píndoles formatives":
         - "AF.5.2.x. Apache 2, instal·lat a Ubuntu Server 24.04, desplegat a AWS":

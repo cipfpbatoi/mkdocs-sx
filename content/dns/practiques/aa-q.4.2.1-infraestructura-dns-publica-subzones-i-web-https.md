@@ -5,7 +5,7 @@ description: >-
   AWS.
 ---
 
-# 📎 AA-Q.3.3 - Infraestructura DNS pública, subzones i web HTTPS
+# 📎 AA-Q.4.2.1 - Infraestructura DNS pública, subzones i web HTTPS
 
 > **Activitat d'aula qualificable única de DNS**
 >
