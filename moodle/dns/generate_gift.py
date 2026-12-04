@@ -334,7 +334,7 @@ FAITH_RES3 = f"""$ dig faith.subwin.nomcognom.netsx.es TXT        (10:00:27, res
 ;; ANSWER SECTION:
 faith.subwin.nomcognom.netsx.es. 3573 IN TXT	"El significat de la vida es 42\""""
 
-NX_NEG = f"""$ dig hope.subwin.nomcognom.netsx.es TXT          (resolutor {IP_RES})
+NX_NEG = f"""$ dig faith.subwin.nomcognom.netsx.es TXT          (resolutor {IP_RES})
 
 ;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 61558
 ;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1
@@ -1086,16 +1086,16 @@ zone nomcognom.netsx.es/IN: loaded serial 2026120401""",
    after="Què vol dir?")
 
 mc("ACL indefinida",
-   "Per a autoritzar l'AXFR a la subzona has escrit `allow-transfer { sublin; };` i obtens:",
+   "Per a autoritzar l'AXFR de la zona del pare a un servidor secundari has escrit `allow-transfer { sublin; };` i obtens:",
    [(True, "BIND interpreta `sublin` com el nom d'una ACL que no existeix; has de posar la IP (`" + IP_SUBLIN + ";`) o definir l'ACL amb `acl`.",
      "Correcte. Dins de les llistes d'adreces, una paraula és el nom d'una ACL."),
     (False, "`allow-transfer` no existeix en BIND 9.18.",
      "No. Existeix i és l'opció que controla l'AXFR."),
     (False, "Cal posar el nom complet `dns1.sublin.nomcognom.netsx.es`.",
      "No. Les ACL no admeten noms de host; usen IP o xarxes."),
-    (False, "Cal reiniciar BIND perquè carregue la subzona.",
-     "No. És un error de sintaxi de configuració.")],
-   "Opcions vàlides: `allow-transfer { " + IP_SUBLIN + "; };` o `acl sublin { " + IP_SUBLIN + "; };` i després `allow-transfer { sublin; };`.",
+    (False, "Cal reiniciar BIND perquè carregue la zona secundària.",
+     "No. És un error de configuració.")],
+   "Opcions vàlides: `allow-transfer { " + IP_SUBLIN + "; };` o `acl sublin { " + IP_SUBLIN + "; };` i després `allow-transfer { sublin; };`. Una delegació de subzona no requereix una transferència AXFR del pare.",
    code="""$ sudo named-checkconf -z
 /etc/bind/named.conf.options:4: undefined ACL 'sublin'
 /etc/bind/named.conf.options:4: undefined ACL 'sublin'
@@ -1319,15 +1319,15 @@ mc("Connection refused",
 
 mc("Timed out",
    "Des del teu ordinador de l'aula, connectat a la xarxa de Conselleria, obtens:",
-   [(True, "La prova no és vàlida: la xarxa de Conselleria captura les consultes `dig @IP` i les altera. Cal repetir-la des d'una instància d'AWS.",
-     "Correcte. Des de l'aula no pots consultar directament un servidor DNS; el resultat no diu res del teu servidor."),
+   [(True, "El temps esgotat no identifica la causa. Cal repetir la prova des d'una altra xarxa, per exemple una instància d'AWS.",
+     "Correcte. Pot haver-hi filtratge o un altre problema de xarxa; comprova també el servei i el tallafoc."),
     (False, "El nom no existeix (NXDOMAIN).",
      "No. Un NXDOMAIN és una resposta; açò és absència de resposta."),
     (False, "El Security Group de la instància bloqueja el port 53.",
-     "No ho pots saber des d'ací: la xarxa de l'aula intercepta la consulta abans d'arribar a AWS. Repeteix la prova des d'una EC2."),
+     "És una possibilitat, però aquesta prova no permet assegurar-ho. Repeteix-la des d'una EC2 i revisa la configuració."),
     (False, "Cal augmentar `+time` fins que responga.",
      "Pot ajudar en xarxes lentes, però no és el diagnòstic.")],
-   "Temps esgotat = filtratge o xarxa, però no diu on. Des de la xarxa de Conselleria les consultes `dig @IP` s'intercepten: totes les proves contra un servidor concret es fan des d'una instància d'AWS. Des de l'aula només té sentit `dig nom` sense `@`, que usa el resolutor de la xarxa.",
+   "Temps esgotat = possible filtratge o problema de xarxa, però no diu on. En proves de l'aula s'ha observat que la xarxa de Conselleria pot interceptar consultes amb servidor explícit; comprova si continua passant i contrasta el resultat des d'AWS.",
    code=DIG_TIMEOUT, after="Quina interpretació és correcta?")
 
 mc("UDP sí, TCP no",
@@ -1415,7 +1415,7 @@ mc("Non-authoritative answer",
      "No. És el missatge normal en consultar un resolutor."),
     (False, "Cal reiniciar el servidor DNS.",
      "No.")],
-   "Per a veure la dada de l'autoritatiu: `dig @IP_AUTORITATIU nom TXT +norecurse` (o `nslookup -type=TXT nom IP_AUTORITATIU`), **sempre des d'una instància d'AWS**: des de la xarxa de Conselleria les consultes amb servidor explícit s'intercepten.",
+   "Per a veure la dada de l'autoritatiu: `dig @IP_AUTORITATIU nom TXT +norecurse` (o `nslookup -type=TXT nom IP_AUTORITATIU`). Si la xarxa de l'aula intercepta les consultes amb servidor explícit, contrasta-les des d'una instància d'AWS.",
    code=NSLOOKUP, after="Què significa «Non-authoritative answer»?")
 
 mc("Accents en TXT",
@@ -1548,24 +1548,24 @@ mc("Baixar el TTL després",
    "Migració planificada: 1) baixa el TTL; 2) espera el TTL antic; 3) fes el canvi; 4) torna a pujar el TTL.")
 
 mc("Càlcul de caducitat",
-   "Un resolutor guarda `faith` a les 10:00 amb TTL 3600. Canvies el valor a les 10:05. Com a molt tard, quan tornarà a preguntar a l'autoritatiu (si respecta el TTL)?",
+   "Un resolutor guarda `faith` a les 10:00 amb TTL 3600. Canvies el valor a les 10:05. Quan caduca la còpia, si el resolutor respecta el TTL?",
    [(True, "A les 11:00.", "Correcte. La còpia caduca 3600 s després de guardar-la, no després del canvi."),
     (False, "A les 11:05.", "No. El rellotge comença quan el resolutor guarda la dada, no quan tu la canvies."),
     (False, "A les 10:05.", "No. El resolutor no sap que has fet un canvi."),
     (False, "Al cap de 48 hores.", "No. No hi ha cap termini fix de propagació.")],
-   "Si un resolutor no respecta el TTL (n'imposa un mínim o un màxim propi), el temps real pot ser diferent. Compara el TTL que mostra amb el de l'autoritatiu.")
+   "La caducitat no provoca necessàriament una consulta immediata: el resolutor pot esperar fins que un client torne a demanar el registre. Algunes polítiques de memòria cau poden modificar el temps efectiu.")
 
-mc("Resolutor que no respecta el TTL",
-   "Has posat un TTL de 60 s al TXT abans de crear-lo, però el resolutor de l'aula mostra `faith ... 3540 IN TXT ...`. Què indica?",
-   [(True, "Que el resolutor aplica la seua pròpia política (un TTL mínim) i no respecta el TTL de 60 s publicat.",
-     "Correcte. Si el TTL que mostra el resolutor supera el de l'autoritatiu, el resolutor l'està modificant."),
+mc("Diferència de TTL en el resolutor",
+   "Has configurat un TTL de 60 s al TXT, però el resolutor de l'aula mostra `faith ... 3540 IN TXT ...`. Què has de comprovar?",
+   [(True, "El TTL que publica l'autoritatiu i si el resolutor conserva una còpia anterior; després investiga la seua política de memòria cau.",
+     "Correcte. Un TTL major és una pista, però per si sol no identifica la causa."),
     (False, "Que el TTL de l'autoritatiu és 3600.",
      "Comprova-ho amb `dig @IP_SUBWIN ... +norecurse` des d'una instància d'AWS; si mostra 60, no és així."),
     (False, "Que el registre és autoritatiu.",
-     "No. No hi ha `aa` i el TTL no és el configurat."),
+     "No es pot concloure només a partir del TTL: revisa també els flags i el servidor que respon."),
     (False, "Que la delegació està mal feta.",
-     "No. La resolució funciona; el que no es respecta és el temps de memòria cau.")],
-   "Evidència d'un resolutor que imposa el seu TTL: el TTL que retorna és major que el publicat per l'autoritatiu. No pots corregir-ho des del teu DNS.")
+     "No. La diferència de TTL no demostra una delegació incorrecta.")],
+   "Compara la resposta autoritativa amb la del resolutor i comprova si existia una còpia anterior amb un TTL més alt. Una política de TTL mínim és una possible explicació, no l'única.")
 
 mc("Comprovar que el canvi és bo",
    "Vols assegurar-te que el canvi del TXT està ben fet malgrat la memòria cau de l'aula. Quina és la millor prova?",
@@ -1835,7 +1835,7 @@ faith_q = (
     "<ol>"
     "<li>Crea el registre <code>faith</code> de tipus <strong>TXT</strong> amb el text <code>El significat de la vida es 42</code>. No canvies el TTL.</li>"
     "<li>Comprova l'autoritatiu <strong>des d'una instància d'AWS</strong> (per exemple, el pare o <code>sublin</code>): <code>dig @IP_SUBWIN faith.subwin.nomcognom.netsx.es TXT +norecurse</code>. "
-    "<strong>No ho faces des de l'aula</strong>: la xarxa de Conselleria captura les consultes amb servidor explícit (<code>dig @</code>, <code>nslookup nom IP</code>) i en altera el resultat.</li>"
+    "En proves de l'aula s'ha observat que la xarxa pot interceptar consultes amb servidor explícit (<code>dig @</code>, <code>nslookup nom IP</code>); contrasta el resultat des d'AWS.</li>"
     "<li>Resol-lo des de l'amfitrió <strong>sense indicar servidor</strong>: <code>dig faith.subwin.nomcognom.netsx.es TXT</code> "
     "(o <code>nslookup -type=TXT faith.subwin.nomcognom.netsx.es</code>). Repeteix fins que resolga. Anota l'hora, el TTL i el servidor que respon.</li>"
     "<li>Canvia el text a <code>Se perdió en su propio museo</code>.</li>"
@@ -1844,8 +1844,8 @@ faith_q = (
     "<p>Respon:</p>"
     "<ol type=\"a\">"
     "<li>Què obtens en cada consulta després del canvi? Copia les eixides rellevants (status, flags, TTL, SERVER, text).</li>"
-    "<li>Per què l'amfitrió no veu el text nou? Qui guarda la dada antiga?</li>"
-    "<li>Quines proves demostren que el teu servidor està bé i que el problema no és teu?</li>"
+    "<li>Si l'amfitrió no veu el text nou, qui podria guardar la dada antiga? Si ja el veu, què podria explicar-ho?</li>"
+    "<li>Què demostren les proves sobre el teu servidor i la resposta del resolutor?</li>"
     "<li>Quant de temps creus que tardarà a veure's el canvi i per què? Coincideix amb el TTL que mostra el resolutor?</li>"
     "<li>Què <strong>no</strong> serveix per a solucionar-ho i per què (reiniciar el servei DNS, incrementar el serial, <code>ipconfig /flushdns</code>...)?</li>"
     "<li>Què hauries pogut fer abans del canvi perquè es veiera abans?</li>"
@@ -1856,12 +1856,9 @@ faith_fb = (
     "<ul>"
     "<li><strong>Autoritatiu</strong> (<code>dig @IP_SUBWIN ... +norecurse</code>): <code>status: NOERROR</code>, flags <code>qr aa</code>, TTL 3600 constant i el text nou. "
     "L'accent apareix com <code>Se perdi\\195\\179 ...</code>: són els octets UTF-8 de la «ó», no un error.</li>"
-    "<li><strong>Resolutor de l'aula</strong> (<code>dig</code> sense <code>@</code>): flags <code>qr rd ra</code> (sense <code>aa</code>), el <strong>text antic</strong> i un TTL que va baixant. "
-    "La línia <code>SERVER</code> mostra el resolutor de la xarxa, no el teu DNS.</li>"
-    "<li><strong>Causa</strong>: el resolutor de la xarxa de Conselleria va guardar la resposta en memòria cau i la servirà fins que caduque. "
-    "Windows DNS posa per defecte un TTL d'<strong>1 hora</strong> i, a més, la xarxa del centre pot imposar la seua pròpia memòria cau (prop d'una hora) encara que publiques un TTL menor. "
-    "Si el TTL que mostra el resolutor és major que el publicat per l'autoritatiu, el resolutor no respecta el teu TTL.</li>"
-    "<li><strong>Proves que el problema no és teu</strong>: des d'AWS, l'autoritatiu ja respon el valor nou amb <code>aa</code>. Des de l'aula no es pot fer aquesta comprovació perquè Conselleria intercepta les consultes amb <code>@</code>: per això la comparació sempre és «autoritatiu des d'AWS» contra «resolutor des de l'aula».</li>"
+    "<li><strong>Resolutor de l'aula</strong> (<code>dig</code> sense <code>@</code>): pot retornar el text antic amb un TTL que baixa, però també el nou si la còpia ha caducat, s'ha renovat o la política de memòria cau és diferent. Anota els flags i el servidor que respon.</li>"
+    "<li><strong>Interpretació</strong>: si l'autoritatiu ja retorna el valor nou i el resolutor encara l'antic, aquest pot conservar una còpia en memòria cau. Compara els TTL i considera possibles còpies anteriors i les polítiques del resolutor.</li>"
+    "<li><strong>Proves</strong>: una resposta amb <code>aa</code> i el valor nou confirma què serveix eixe autoritatiu, però cal comprovar també la delegació i altres autoritatius. En l'aula s'ha observat possible interceptació; contrasta la consulta directa des d'AWS.</li>"
     "<li><strong>No serveix</strong>: reiniciar el DNS de Windows (l'autoritatiu ja respon bé), incrementar el serial (els resolutors no el miren), "
     "<code>ipconfig /flushdns</code> o <code>resolvectl flush-caches</code> (buiden la memòria cau local, no la del resolutor de la xarxa), baixar el TTL ara (la còpia ja està guardada).</li>"
     "<li><strong>Solució</strong>: esperar que caduque la còpia, o baixar el TTL <strong>abans</strong> del canvi i esperar el TTL antic. Per a provar ràpidament, consultar directament l'autoritatiu.</li>"
@@ -1878,7 +1875,7 @@ rev_q = (
     "Valida-la amb <code>named-checkconf -z</code> i recarrega BIND.</p>"
     "<p>Fes i copia aquestes proves:</p>"
     "<ol>"
-    "<li><code>dig @IP_PARE -x LA_TEUA_IP +norecurse</code> des d'una instància d'AWS (des de l'aula les consultes amb <code>@</code> s'intercepten)</li>"
+    "<li><code>dig @IP_PARE -x LA_TEUA_IP +norecurse</code> des d'una instància d'AWS (en l'aula s'ha observat possible interceptació de consultes amb <code>@</code>)</li>"
     "<li><code>dig -x LA_TEUA_IP</code> (sense servidor) des de l'aula i des d'una instància d'AWS</li>"
     "<li><code>dig +trace -x LA_TEUA_IP</code> des d'AWS</li>"
     "</ol>"
