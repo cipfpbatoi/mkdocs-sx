@@ -10,65 +10,65 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/01 Conceptes i jerarquia
 
 ::DNS-001 Domini i zona::[html]<p>Has delegat <code>sublin.nomcognom.netsx.es</code> a un altre servidor. Quina afirmació és correcta?</p> {
 	=<code>sublin.nomcognom.netsx.es</code> continua sent part del domini <code>nomcognom.netsx.es</code>, però ja no forma part de la seua zona.#Correcte. El domini és l'arbre de noms; la zona és la part que administra una autoritat i exclou les filles delegades.
-	~<code>sublin</code> deixa de ser un subdomini de <code>nomcognom.netsx.es</code>.#No. El nom continua penjant de <code>nomcognom.netsx.es</code> en l'arbre; el que canvia és qui en té l'autoritat.
-	~La zona <code>nomcognom.netsx.es</code> continua contenint tots els registres de <code>sublin</code>.#No. Després de delegar, el pare només guarda la delegació (NS) i el glue; els registres de <code>sublin</code> són en el servidor fill.
-	~Domini i zona són sinònims en BIND.#No. Domini és un concepte de l'espai de noms; zona és una unitat d'administració i autoritat.
+	~<code>sublin</code> deixa de ser un subdomini de <code>nomcognom.netsx.es</code> perquè ara té un servidor autoritatiu propi.#No. El nom continua penjant de <code>nomcognom.netsx.es</code> en l'arbre; el que canvia és qui en té l'autoritat.
+	~La zona <code>nomcognom.netsx.es</code> continua contenint tots els registres de <code>sublin</code>, encara que s'haja delegat.#No. Després de delegar, el pare només guarda la delegació (NS) i el glue; els registres de <code>sublin</code> són en el servidor fill.
+	~Domini i zona són sinònims en BIND, de manera que la delegació no modifica els límits de la zona.#No. Domini és un concepte de l'espai de noms; zona és una unitat d'administració i autoritat.
 	####<p>Domini \= subarbre lògic de noms. Zona \= part d'eixe subarbre servida per una autoritat, que acaba on comença una delegació (NS en el pare).</p>
 }
 
 ::DNS-002 Punt final d'un FQDN::[html]<p>Què indica el punt final en <code>dns1.nomcognom.netsx.es.</code> dins d'un fitxer de zona?</p> {
+	~És opcional\: BIND interpreta igual el nom amb punt final i sense.#Té efecte\: sense punt el nom es considera relatiu i es converteix en <code>dns1.nomcognom.netsx.es.nomcognom.netsx.es.</code>
+	~Que el registre és autoritatiu i no pot aparéixer en una memòria cau.#No. L'autoritat no depén de la sintaxi del nom.
+	~Que el nom pertany directament a un domini de primer nivell.#No. El punt final representa l'arrel de l'arbre DNS, no un TLD.
 	=Que el nom és absolut (FQDN) i BIND no hi ha d'afegir l'origen de la zona.#Correcte. El punt representa l'arrel. Sense ell, BIND afegiria <code>$ORIGIN</code> al final.
-	~És opcional i no té cap efecte.#Té efecte\: sense punt el nom es considera relatiu i es converteix en <code>dns1.nomcognom.netsx.es.nomcognom.netsx.es.</code>
-	~Que el registre és autoritatiu.#No. L'autoritat no depén de la sintaxi del nom.
-	~Que el nom pertany a un domini de primer nivell.#No. El punt final representa l'arrel de l'arbre DNS, no un TLD.
 	####<p>En els fitxers de zona, un nom sense punt final és relatiu a <code>$ORIGIN</code>. És l'error més freqüent en NS, MX i CNAME.</p>
 }
 
 ::DNS-003 Rol dels servidors de la pràctica::[html]<p>Quin rol tenen els tres servidors DNS de la infraestructura d'AWS (pare, <code>sublin</code> i <code>subwin</code>)?</p> {
-	=Autoritatius de la seua zona, sense recursió per a clients d'Internet.#Correcte. Publiquen les seues zones i no resolen dominis aliens (<code>recursion no</code>).
-	~Resolutors recursius públics que també fan d'autoritatius.#No. Un resolutor recursiu obert a Internet és un risc (amplificació, enverinament de memòria cau).
 	~El pare és primari i els fills són secundaris del pare.#No. Cada fill és primari de la seua pròpia zona; ser «més avall» en l'arbre no el fa secundari.
 	~Reenviadors (forwarders) cap al DNS de netsx.es.#No. No hi ha reenviament\: hi ha delegació mitjançant NS i glue.
+	=Autoritatius, sense recursió pública.#Correcte. Publiquen les seues zones i no resolen dominis aliens (<code>recursion no</code>).
+	~Resolutors recursius públics que també fan d'autoritatius.#No. Un resolutor recursiu obert a Internet és un risc (amplificació, enverinament de memòria cau).
 	####<p>Autoritatiu\: publica dades de les seues zones. Recursiu\: busca respostes per a clients i les guarda en memòria cau. En AWS tots tres servidors són només autoritatius.</p>
 }
 
 ::DNS-004 Qui segueix les referències::[html]<p>Quan el teu ordinador vol resoldre <code>www.sublin.nomcognom.netsx.es</code> per primera vegada, qui va preguntant a l'arrel, a <code>.es</code>, a <code>netsx.es</code> i al pare?</p> {
+	~El client resolutor (stub) del sistema operatiu.#No. El stub només envia una consulta recursiva al resolutor i espera la resposta final.
 	=El resolutor recursiu que té configurat el client.#Correcte. El resolutor fa consultes iteratives i segueix cada referència.
 	~Els servidors arrel, que reenvien la consulta cap avall.#No. L'arrel només respon amb una referència als NS de <code>.es</code>; no truca ningú en nom del client.
 	~El servidor <code>dns1.sublin</code> directament, perquè és l'autoritatiu.#No. El client encara no sap on és <code>dns1.sublin</code>; ho descobreix el resolutor seguint la jerarquia.
-	~El client resolutor (stub) del sistema operatiu.#No. El stub només envia una consulta recursiva al resolutor i espera la resposta final.
 	####<p>Client (stub) → consulta recursiva al resolutor → el resolutor fa consultes iteratives seguint referències (arrel, TLD, pare...) fins a l'autoritatiu.</p>
 }
 
 ::DNS-005 Subzona no és zona secundària::[html]<p>Quina diferència hi ha entre una subzona i una zona secundària?</p> {
 	=La subzona és una altra part de l'arbre (zona diferent); la secundària és una còpia de la mateixa zona.#Correcte. <code>sublin</code> és una zona nova; una secundària de <code>nomcognom.netsx.es</code> tindria els mateixos registres que el primari.
-	~Són el mateix\: totes dues depenen del servidor pare.#No. Una subzona té SOA i NS propis; una secundària replica la zona d'un primari per AXFR/IXFR.
-	~La zona secundària no és autoritativa.#No. Primari i secundari són tots dos autoritatius de la mateixa zona.
-	~Una subzona s'obté sempre per transferència de zona.#No. Una subzona es crea per delegació (NS + glue en el pare), no per transferència.
+	~Són el mateix\: totes dues són còpies que depenen del servidor pare.#No. Una subzona té SOA i NS propis; una secundària replica la zona d'un primari per AXFR/IXFR.
+	~La subzona és autoritativa, però la zona secundària només és memòria cau.#No. Primari i secundari són tots dos autoritatius de la mateixa zona.
+	~Una subzona s'obté per transferència; una secundària, per delegació.#No. Una subzona es crea per delegació (NS + glue en el pare), no per transferència.
 	####<p>Delegació → nova zona amb autoritat pròpia. Secundari → mateixa zona, replicada amb transferències i controlada pel serial del SOA.</p>
 }
 
 ::DNS-006 Propagació DNS::[html]<p>Un company diu\: «He canviat el registre i ara toca esperar 48 hores que es propague pel món». Què hi ha de cert?</p> {
-	=No hi ha cap còpia global que s'envie\: el que cal esperar és que caduquen les còpies en memòria cau (TTL) dels resolutors.#Correcte. Cada resolutor actualitza quan caduca la seua còpia; no hi ha un termini universal de 48 hores.
 	~És cert\: tots els servidors del món reben els canvis en un termini fix de 48 hores.#No. DNS no empeny canvis als resolutors; ells tornen a preguntar quan caduca el TTL.
-	~Només cal esperar si no s'ha incrementat el serial.#No. El serial sincronitza autoritatius (primari/secundaris), no buida les memòries cau dels resolutors.
-	~Cal reiniciar BIND perquè la propagació comence.#No. Amb <code>reload</code> el servidor ja serveix la nova dada; la resta depén del TTL de les còpies.
+	~Només cal esperar quan no s'ha incrementat el serial que consulten els resolutors.#No. El serial sincronitza autoritatius (primari/secundaris), no buida les memòries cau dels resolutors.
+	~Cal reiniciar BIND perquè envie el nou registre a tots els resolutors d'Internet.#No. Amb <code>reload</code> el servidor ja serveix la nova dada; la resta depén del TTL de les còpies.
+	=No hi ha cap còpia global que s'envie\: el que cal esperar és que caduquen les còpies en memòria cau (TTL) dels resolutors.#Correcte. Cada resolutor actualitza quan caduca la seua còpia; no hi ha un termini universal de 48 hores.
 	####<p>«Propagació» \= caducitat de memòries cau (TTL) + sincronització d'autoritatius si n'hi ha diversos. Per a canvis planificats es baixa el TTL abans del canvi.</p>
 }
 
 ::DNS-007 UDP i TCP al port 53::[html]<p>Per què el Security Group dels DNS ha de permetre <strong>UDP/53 i TCP/53</strong>?</p> {
+	~No cal TCP/53\: UDP transporta tant les consultes com les transferències de zona.#No. Sense TCP fallarien <code>dig +tcp</code>, les respostes truncades i les transferències.
+	~Perquè UDP/53 transporta les consultes IPv4 i TCP/53 les consultes IPv6.#No. UDP i TCP són protocols de transport; tots dos funcionen sobre IPv4 i IPv6.
 	=Perquè les consultes normals solen anar per UDP, però les respostes grans (truncades) i les transferències de zona usen TCP.#Correcte. TCP no és només per a AXFR; també s'usa per a consultes ordinàries quan cal.
-	~Perquè UDP s'usa per a les consultes i TCP exclusivament per a AXFR.#Incomplet. TCP també s'usa quan una resposta arriba truncada (<code>tc</code>) o per decisió del client.
-	~No cal TCP\: és suficient UDP/53.#No. Sense TCP fallarien <code>dig +tcp</code>, les respostes truncades i les transferències.
-	~Perquè UDP/53 és per a IPv4 i TCP/53 per a IPv6.#No. UDP i TCP són protocols de transport; tots dos funcionen sobre IPv4 i IPv6.
+	~Perquè totes les consultes ordinàries usen UDP i TCP s'utilitza exclusivament per a AXFR.#Incomplet. TCP també s'usa quan una resposta arriba truncada (<code>tc</code>) o per decisió del client.
 	####<p>Comprova sempre els dos\: <code>dig ... +notcp +ignore</code> (UDP) i <code>dig ... +tcp</code> (TCP). Que funcione un no prova l'altre.</p>
 }
 
 ::DNS-008 Fitxer hosts i DNS::[html]<p>Afegeixes <code>203.0.113.10 www.nomcognom.netsx.es</code> al fitxer <code>hosts</code> del teu ordinador. Quina conseqüència té?</p> {
+	~Demostra que la delegació pública funciona perquè el navegador resol el nom.#No. Precisament evita el DNS; no prova res de la delegació.
 	=Només el teu ordinador resol eixe nom així; ni Internet ni Let's Encrypt en saben res.#Correcte. El fitxer hosts és local a l'equip.
-	~Queda publicat a Internet en la pròxima consulta.#No. El fitxer hosts no s'envia enlloc.
-	~BIND el llig i l'afegeix a la zona.#No. BIND no llig el fitxer hosts del client.
-	~Serveix com a prova que la delegació funciona.#No. Precisament evita el DNS; no prova res de la delegació.
+	~Es publica a Internet quan el servidor rep la pròxima consulta sobre eixe nom.#No. El fitxer hosts no s'envia enlloc.
+	~BIND llig el fitxer del client i incorpora automàticament el registre a la zona.#No. BIND no llig el fitxer hosts del client.
 	####<p>hosts\: resolució local i manual. DNS\: sistema distribuït i jeràrquic. Una prova amb hosts (o amb <code>curl --resolve</code>) aïlla el web, però no prova el DNS.</p>
 }
 
@@ -87,63 +87,63 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/02 Tipus de registre
 }
 
 ::DNS-010 Diferència entre A i AAAA::[html]<p>Quina és la diferència entre un registre A i un registre AAAA?</p> {
+	~AAAA és un registre A que té més prioritat en la resposta DNS.#No. No hi ha prioritat entre A i AAAA; són tipus diferents.
+	~AAAA és un registre A que només retorna un servidor autoritatiu.#No. L'autoritat depén del servidor (flag <code>aa</code>), no del tipus de registre.
+	~AAAA agrupa quatre adreces IPv4 en un únic registre DNS.#No. Per a diverses IPv4 es posen diversos registres A amb el mateix nom.
 	=A conté una adreça IPv4 (32 bits) i AAAA una adreça IPv6 (128 bits).#Correcte. «AAAA» perquè l'adreça és quatre vegades més llarga que la d'un A.
-	~AAAA és un A amb més prioritat.#No. No hi ha prioritat entre A i AAAA; són tipus diferents.
-	~AAAA és un A autoritatiu.#No. L'autoritat depén del servidor (flag <code>aa</code>), no del tipus de registre.
-	~AAAA guarda quatre IPv4 alhora.#No. Per a diverses IPv4 es posen diversos registres A amb el mateix nom.
 	####<p>A → IPv4 (<code>203.0.113.10</code>). AAAA → IPv6 (<code>2001\:db8\:\:10</code>). Es consulten per separat\: <code>dig nom A</code> i <code>dig nom AAAA</code>.</p>
 }
 
 ::DNS-011 AAAA sense IPv6 funcional::[html]<p>La teua instància no té IPv6, però publiques un AAAA per a <code>www</code>. Què pot passar?</p> {
-	=Alguns clients i validadors (per exemple, Let's Encrypt) intentaran connectar per IPv6 i fallaran.#Correcte. Un AAAA incorrecte pot trencar el web i l'obtenció del certificat encara que l'A siga correcte.
-	~Res\: els clients sempre usen l'A si existeix.#No. Molts clients prefereixen IPv6 si hi ha AAAA.
 	~BIND rebutja la zona perquè no té IPv6.#No. BIND no comprova si la IP és accessible; només la sintaxi.
 	~L'AAAA es converteix automàticament en A.#No. Són registres independents.
+	=Alguns clients poden intentar IPv6 i fallar.#Correcte. Un AAAA incorrecte pot trencar el web i l'obtenció del certificat encara que l'A siga correcte.
+	~Res\: els clients sempre usen l'A si existeix.#No. Molts clients prefereixen IPv6 si hi ha AAAA.
 	####<p>Publica només el que funciona. No publiques AAAA si no hi ha IPv6 operatiu.</p>
 }
 
 ::DNS-012 CNAME no és una redirecció::[html]<p>Tens <code>web IN CNAME www.nomcognom.netsx.es.</code> Quan un navegador obri <code>http\://web.nomcognom.netsx.es</code>...</p> {
-	=El DNS li dona la IP de <code>www</code>, però el navegador continua demanant <code>Host\: web.nomcognom.netsx.es</code> al servidor web.#Correcte. CNAME només afecta la resolució; el VirtualHost i el certificat han de cobrir també <code>web</code>.
+	~El DNS retorna un error perquè <code>web</code> no té A.#No. El resolutor segueix el CNAME i retorna també l'A de <code>www</code>.
+	=Resol l'adreça de <code>www</code>, però el navegador demana <code>web</code>.#Correcte. CNAME només afecta la resolució; el VirtualHost i el certificat han de cobrir també <code>web</code>.
 	~El navegador canvia la barra d'adreces a <code>www.nomcognom.netsx.es</code>.#No. Això seria una redirecció HTTP (301/302), que configura el servidor web, no el DNS.
 	~El certificat de <code>www</code> és vàlid automàticament per a <code>web</code>.#No. El certificat ha d'incloure el nom que demana el navegador.
-	~El DNS retorna un error perquè <code>web</code> no té A.#No. El resolutor segueix el CNAME i retorna també l'A de <code>www</code>.
 	####<p>CNAME \= àlies DNS. Redirecció \= HTTP. No els confongues.</p>
 }
 
 ::DNS-013 CNAME en l'àpex::[html]<p>Per què no pots posar <code>@ IN CNAME www.nomcognom.netsx.es.</code> en la teua zona?</p> {
 	=Perquè un nom amb CNAME no pot tindre altres registres, i l'àpex ja té SOA i NS.#Correcte. BIND ho rebutja amb «CNAME and other data».
-	~Perquè els CNAME només poden apuntar a altres zones.#No. Poden apuntar a noms de la mateixa zona.
-	~Perquè l'àpex no pot tindre registres.#No. L'àpex té SOA, NS i pot tindre A, MX, TXT...
-	~Sí que es pot; és la forma recomanada.#No. Per al web sense <code>www</code> es posa un A en <code>@</code>.
+	~Perquè els CNAME només poden apuntar a noms que estiguen en altres zones.#No. Poden apuntar a noms de la mateixa zona.
+	~Perquè l'àpex identifica la zona però no pot contindre registres DNS.#No. L'àpex té SOA, NS i pot tindre A, MX, TXT...
+	~Sí que es pot; un CNAME en l'àpex és la forma recomanada d'apuntar al web.#No. Per al web sense <code>www</code> es posa un A en <code>@</code>.
 	####<p>Regla\: si un nom té CNAME, no pot tindre res més. Per això l'àpex no pot ser CNAME.</p>
 }
 
 ::DNS-014 Preferència MX::[html]<p>La zona té <code>@ IN MX 20 mx2.nomcognom.netsx.es.</code> i <code>@ IN MX 10 mail.nomcognom.netsx.es.</code> A quin servidor s'intentarà entregar primer el correu?</p> {
-	=A <code>mail</code>, perquè la preferència menor té prioritat.#Correcte. 10 va abans que 20.
 	~A <code>mx2</code>, perquè 20 és major.#No. En MX, el número menor guanya.
 	~A tots dos alhora.#No. S'intenta per ordre de preferència; valors iguals reparteixen la càrrega.
 	~A l'IP del registre A de l'àpex.#No. Només s'usa l'A de l'àpex si no hi ha cap MX.
+	=A <code>mail</code>, per la prioritat 10.#Correcte. 10 va abans que 20.
 	####<p>MX\: <code>preferència nom</code>. Menor \= més prioritari. Un MX no crea bústies ni instal·la cap servidor de correu.</p>
 }
 
 ::DNS-015 MX amb IP::[html]<p>Quin d'aquests registres MX és correcte?</p> {
-	=<code>@ IN MX 10 mail.nomcognom.netsx.es.</code> (i <code>mail IN A ...</code>)#Correcte\: preferència, nom absolut i un A per a eixe nom.
-	~<code>@ IN MX 10 203.0.113.10</code>#No. MX apunta a un nom, no a una IP. BIND ho interpretaria com un nom relatiu.
 	~<code>@ IN MX mail.nomcognom.netsx.es.</code>#No. Falta la preferència; BIND dona «not a valid number».
 	~<code>@ IN MX 10 web.nomcognom.netsx.es.</code> on <code>web</code> és un CNAME#No. Un MX no pot apuntar a un CNAME; BIND avisa «is a CNAME (illegal)».
+	=<code>@ IN MX 10 mail.nomcognom.netsx.es.</code> (i <code>mail IN A ...</code>)#Correcte\: preferència, nom absolut i un A per a eixe nom.
+	~<code>@ IN MX 10 203.0.113.10</code>#No. MX apunta a un nom, no a una IP. BIND ho interpretaria com un nom relatiu.
 	####<p>MX \= preferència + nom de host amb A/AAAA propi (no CNAME, no IP).</p>
 }
 
 ::DNS-016 Usos del TXT::[html]<p>Per a què <strong>no</strong> serveix un registre TXT?</p> {
+	~Per a publicar un text identificatiu, com el teu nom en la pràctica.#Sí que és un ús vàlid.
 	=Per a indicar a un navegador a quina IP ha de connectar.#Correcte\: això és A/AAAA. TXT només publica text.
 	~Per a verificar la propietat d'un domini davant un servei.#Sí que és un ús habitual de TXT.
 	~Per al repte DNS-01 d'ACME (<code>_acme-challenge</code>).#Sí que és un ús de TXT.
-	~Per a publicar un text identificatiu, com el teu nom en la pràctica.#Sí que és un ús vàlid.
 	####<p>TXT és un contenidor de text; el significat el posa l'aplicació que el llig (SPF, verificacions, ACME...).</p>
 }
 
 ::DNS-017 TXT sense cometes::[html]<p>Escrius <code>faith IN TXT El significat de la vida es 42</code> (sense cometes) i <code>named-checkconf -z</code> no dona cap error. Què publicarà el servidor?</p> {
-	=Un TXT amb diverses cadenes separades\: <code>"El" "significat" "de" "la" "vida" "es" "42"</code>.#Correcte. Cada paraula és una cadena de text diferent. Sintàcticament és vàlid, però no és el que volies.
+	=Diverses cadenes\: "El" "significat" ...#Correcte. Cada paraula és una cadena de text diferent. Sintàcticament és vàlid, però no és el que volies.
 	~Exactament el text amb espais, igual que amb cometes.#No. Sense cometes, l'espai separa cadenes.
 	~Només la primera paraula, <code>El</code>.#No. Es publiquen totes, però com a cadenes separades.
 	~Res\: el registre s'ignora.#No. La zona carrega i el registre existeix.
@@ -151,31 +151,31 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/02 Tipus de registre
 }
 
 ::DNS-018 Contacte del SOA::[html]<p>En <code>@ IN SOA dns1.nomcognom.netsx.es. admin.nomcognom.netsx.es. (...)</code>, què representa <code>admin.nomcognom.netsx.es.</code>?</p> {
-	=L'adreça de correu del responsable\: <code>admin@nomcognom.netsx.es</code>.#Correcte. El primer punt fa de <code>@</code> (RNAME).
 	~Un servidor DNS secundari.#No. Els servidors s'indiquen amb NS.
 	~El nom del servidor web d'administració.#No. És un camp de contacte.
 	~L'usuari de Linux que executa BIND.#No. No té relació amb usuaris del sistema.
+	=El correu del responsable de la zona.#Correcte. El primer punt fa de <code>@</code> (RNAME).
 	####<p>SOA\: MNAME (servidor primari), RNAME (correu amb <code>.</code> en lloc de <code>@</code>), serial, refresh, retry, expire i minimum.</p>
 }
 
 ::DNS-019 RNAME amb arroba::[html]<p>Escrius el SOA com <code>@ IN SOA dns1.nomcognom.netsx.es. admin@nomcognom.netsx.es. (...)</code>. <code>named-checkconf -z</code> mostra <code>zone nomcognom.netsx.es/IN\: loaded serial 2026120401</code>. Quina conclusió és correcta?</p> {
-	=La zona carrega, però el contacte publicat és incorrecte\: s'ha de posar <code>admin.nomcognom.netsx.es.</code>#Correcte. BIND accepta <code>admin@...</code> com a etiqueta estranya, però no representa el correu que vols.
-	~Tot és correcte, perquè BIND ha carregat la zona.#No. «loaded» només vol dir que la sintaxi és acceptable, no que les dades siguen les correctes.
 	~La zona no s'ha carregat.#No. L'eixida diu explícitament «loaded serial».
 	~BIND ha convertit l'arroba en punt automàticament.#No. BIND no corregeix les teues dades.
+	=Carrega, però el contacte publicat és incorrecte.#Correcte. BIND accepta <code>admin@...</code> com a etiqueta estranya, però no representa el correu que vols.
+	~Tot és correcte, perquè BIND ha carregat la zona.#No. «loaded» només vol dir que la sintaxi és acceptable, no que les dades siguen les correctes.
 	####<p>Validar sintaxi no és validar dades. Després de <code>named-checkconf -z</code>, consulta el registre amb <code>dig</code> i revisa què es publica.</p>
 }
 
 ::DNS-020 CNAME cap a una IP::[html]<p>Escrius <code>web IN CNAME 203.0.113.10</code> i la zona carrega sense errors. Què passarà en consultar <code>web.nomcognom.netsx.es</code>?</p> {
-	=El CNAME apuntarà al nom <code>203.0.113.10.nomcognom.netsx.es.</code>, que no existeix, i el web no resoldrà.#Correcte. Sense punt final, la «IP» es tracta com un nom relatiu i s'hi afig l'origen.
+	~Donarà error al carregar la zona.#No. Sintàcticament és un nom vàlid; per això és un error silenciós.
+	=A un nom relatiu, no a la IP.#Correcte. Sense punt final, la «IP» es tracta com un nom relatiu i s'hi afig l'origen.
 	~Resoldrà a la IP 203.0.113.10, com un A.#No. CNAME sempre conté un nom, mai una IP.
 	~BIND convertirà el CNAME en A.#No. BIND no canvia el tipus dels registres.
-	~Donarà error al carregar la zona.#No. Sintàcticament és un nom vàlid; per això és un error silenciós.
 	####<p>CNAME, NS, MX i PTR apunten a noms. Si vols una IP, usa A/AAAA. Comprova sempre el resultat amb <code>dig</code>.</p>
 }
 
 ::DNS-021 Un nom, diverses IP::[html]<p>Quina afirmació sobre noms i IP és correcta?</p> {
-	=Diversos noms poden apuntar a la mateixa IP i un nom pot tindre diversos A.#Correcte. En la pràctica <code>dns1</code>, <code>www</code> i <code>mail</code> poden compartir l'Elastic IP.
+	=Un nom pot tindre diverses IP i a l'inrevés.#Correcte. En la pràctica <code>dns1</code>, <code>www</code> i <code>mail</code> poden compartir l'Elastic IP.
 	~Cada IP només pot tindre un nom.#No. Pots tindre tants A amb la mateixa IP com vulgues.
 	~Si un nom té diversos A, el DNS comprova quin servidor està viu.#No. DNS no fa comprovacions de salut; és repartiment simple, no balanceig intel·ligent.
 	~Si dos noms comparteixen IP, cal un CNAME obligatòriament.#No. Es poden usar dos A independents.
@@ -193,23 +193,23 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/03 Fitxer de zona i SOA
 }
 
 ::DNS-023 Oblidar incrementar el serial::[html]<p>Modifiques la zona del pare, fas <code>systemctl reload named</code> però <strong>no</strong> incrementes el serial. Què passa?</p> {
-	=El primari serveix les dades noves, però un secundari que compare el serial no detectarà el canvi i no transferirà la zona.#Correcte. El serial és la versió que comparen els secundaris.
-	~BIND rebutja carregar la zona.#No. BIND carrega la zona igualment; el problema apareix en la sincronització.
 	~Els resolutors d'Internet continuen veient la dada antiga per sempre.#No. Els resolutors no miren el serial; quan caduca el TTL tornen a preguntar.
 	~No passa res, el serial és només decoratiu.#No. En una infraestructura amb secundaris és imprescindible.
+	=El primari serveix el canvi; el secundari pot no detectar-lo.#Correcte. El serial és la versió que comparen els secundaris.
+	~BIND rebutja carregar la zona.#No. BIND carrega la zona igualment; el problema apareix en la sincronització.
 	####<p>Serial → sincronitza autoritatius (primari ↔ secundaris). TTL → governa les memòries cau dels resolutors. Són mecanismes diferents.</p>
 }
 
 ::DNS-024 $TTL i MINIMUM::[html]<p>En la zona tens <code>$TTL 300</code> i el SOA acaba en <code>... 1209600 3600 )</code>. Quina afirmació és correcta?</p> {
-	=Els registres sense TTL explícit tenen 300 s; el 3600 (MINIMUM) intervé en el TTL de les respostes negatives.#Correcte. En BIND modern, <code>$TTL</code> és el TTL per defecte; MINIMUM limita la memòria cau negativa.
+	~<code>$TTL</code> només afecta el SOA.#No. Afecta tots els registres que no indiquen un TTL propi.
+	=300 s per defecte; 3600 intervé en el TTL negatiu.#Correcte. En BIND modern, <code>$TTL</code> és el TTL per defecte; MINIMUM limita la memòria cau negativa.
 	~Tots els registres tenen TTL 3600 perquè el MINIMUM mana sobre <code>$TTL</code>.#No. Eixe era un significat antic; avui MINIMUM s'usa per a la memòria cau negativa.
 	~El 3600 és el temps entre transferències de zona.#No. Això és el refresh (el segon número dels temporitzadors).
-	~<code>$TTL</code> només afecta el SOA.#No. Afecta tots els registres que no indiquen un TTL propi.
 	####<p>TTL negatiu \= mínim entre el TTL del SOA i el camp MINIMUM. Si preguntes per un nom abans de crear-lo, la resposta NXDOMAIN també es guarda en memòria cau.</p>
 }
 
 ::DNS-025 Símbol @::[html]<p>Què representa <code>@</code> en un fitxer de zona de BIND?</p> {
-	=L'origen actual de la zona (per defecte, el nom declarat en <code>named.conf.local</code>).#Correcte. En la zona <code>nomcognom.netsx.es</code>, <code>@</code> és <code>nomcognom.netsx.es.</code>
+	=L'origen actual de la zona.#Correcte. En la zona <code>nomcognom.netsx.es</code>, <code>@</code> és <code>nomcognom.netsx.es.</code>
 	~L'adreça de correu de l'administrador.#No. En el SOA, el correu s'escriu amb punt en lloc de <code>@</code>.
 	~Tots els noms de la zona (comodí).#No. El comodí és <code>*</code>.
 	~El servidor primari.#No. El primari s'indica en el MNAME del SOA.
@@ -217,18 +217,18 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/03 Fitxer de zona i SOA
 }
 
 ::DNS-026 Espai inicial::[html]<p>Tens aquesta eixida després d'editar la zona\:</p><pre>$ sudo named-checkconf -z\n/etc/bind/forward.nomcognom.netsx.es\:7\: unknown RR type 'www'\nzone nomcognom.netsx.es/IN\: loading from master file /etc/bind/forward.nomcognom.netsx.es failed\: unknown class/type\nzone nomcognom.netsx.es/IN\: not loaded due to errors.\n_default/nomcognom.netsx.es/IN\: unknown class/type</pre><p>Quina és la causa més probable?</p> {
-	=La línia 7 comença amb un espai\: BIND pren el propietari de la línia anterior i interpreta <code>www</code> com un tipus de registre.#Correcte. Una línia que comença amb espai hereta el nom de l'anterior.
 	~<code>www</code> no és un nom vàlid en DNS.#No. <code>www</code> és vàlid; el problema és la posició.
 	~Falta declarar el tipus <code>www</code> en <code>named.conf.options</code>.#No. No existeix cap tipus de registre <code>www</code>.
 	~Cal escriure <code>www</code> en majúscules.#No. DNS no distingeix majúscules en els noms.
+	=L'espai fa que <code>www</code> semble un tipus.#Correcte. Una línia que comença amb espai hereta el nom de l'anterior.
 	####<p>Els espais al principi de línia són significatius en els fitxers de zona. «unknown RR type» sol indicar un camp desplaçat.</p>
 }
 
 ::DNS-027 Serial cap avall::[html]<p>La zona del pare tenia el serial <code>2026120401</code> i el secundari ja l'ha transferit. Canvies la zona i poses el serial <code>2</code>. Què passarà amb el secundari?</p> {
-	=No transferirà la zona, perquè segons l'aritmètica de serials el 2 és «més antic».#Correcte. El secundari només transfereix si el serial del primari és més nou.
-	~Transferirà la zona perquè el serial ha canviat.#No. No n'hi ha prou amb canviar\: ha d'augmentar.
 	~BIND no deixarà carregar la zona en el primari.#No. El primari la carrega; el problema és la sincronització.
 	~El secundari esborrarà la zona.#No. Continuarà servint la seua còpia fins que expire.
+	=No transferirà la zona\: el serial 2 és més antic.#Correcte. El secundari només transfereix si el serial del primari és més nou.
+	~Transferirà la zona perquè el serial ha canviat.#No. No n'hi ha prou amb canviar\: ha d'augmentar.
 	####<p>El serial sempre ha d'augmentar. Si t'equivoques i el baixes, hi ha procediments per a recuperar-lo, però és més fàcil no fer-ho.</p>
 }
 
@@ -244,7 +244,7 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/03 Fitxer de zona i SOA
 $CATEGORY: $course$/top/DNS - Autodiagnòstic/04 named-checkconf i named-checkzone
 
 ::DNS-029 Què fa -z::[html]<p>Quina diferència hi ha entre <code>named-checkconf</code> i <code>named-checkconf -z</code>?</p> {
-	=Sense <code>-z</code> només revisa la sintaxi de <code>named.conf</code>; amb <code>-z</code> també carrega i comprova els fitxers de totes les zones primàries.#Correcte. Amb <code>-z</code> veus els errors dels fitxers de zona abans de reiniciar.
+	=<code>-z</code> comprova també les zones.#Correcte. Amb <code>-z</code> veus els errors dels fitxers de zona abans de reiniciar.
 	~Són iguals; <code>-z</code> només mostra més text.#No. Sense <code>-z</code> un error en un fitxer de zona passa desapercebut.
 	~<code>-z</code> reinicia BIND si tot està bé.#No. Cap de les dues ordres reinicia el servei.
 	~<code>-z</code> comprova la delegació en el pare.#No. Només comprova els fitxers locals; la delegació es prova amb <code>dig</code>.
@@ -252,31 +252,31 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/04 named-checkconf i named-checkzo
 }
 
 ::DNS-030 Eixida correcta::[html]<p>Executes <code>sudo named-checkconf -z</code> i obtens\:</p><pre>$ sudo named-checkconf -z\nzone nomcognom.netsx.es/IN\: loaded serial 2026120401\nzone localhost/IN\: loaded serial 2\nzone 127.in-addr.arpa/IN\: loaded serial 1\nzone 0.in-addr.arpa/IN\: loaded serial 1\nzone 255.in-addr.arpa/IN\: loaded serial 1</pre><p>Quina interpretació és correcta?</p> {
-	=Tot és correcte\: s'han carregat la teua zona i les zones per defecte de BIND.#Correcte. <code>localhost</code>, <code>127</code>, <code>0</code> i <code>255.in-addr.arpa</code> són zones que Ubuntu porta per defecte.
 	~Hi ha un error, perquè apareixen zones que no has creat.#No. Són zones per defecte de <code>named.conf.default-zones</code>.
 	~La zona <code>localhost</code> té un error perquè el serial és 2.#No. Qualsevol serial vàlid és correcte.
 	~Cal esborrar les zones per defecte.#No. No molesten i no s'han de tocar.
+	=Les zones mostrades s'han carregat correctament.#Correcte. <code>localhost</code>, <code>127</code>, <code>0</code> i <code>255.in-addr.arpa</code> són zones que Ubuntu porta per defecte.
 	####<p>Una eixida correcta llista cada zona amb «loaded serial N». Si apareix «not loaded due to errors», hi ha un problema.</p>
 }
 
 ::DNS-031 Falta ; en options::[html]<p>Has editat <code>named.conf.options</code> i obtens\:</p><pre>$ sudo named-checkconf -z\n/etc/bind/named.conf.options\:6\: missing ';' before 'dnssec-validation'</pre><p>On és l'error?</p> {
-	=Falta el <code>;</code> al final de la línia anterior a <code>dnssec-validation</code> (probablement <code>recursion no</code>).#Correcte. BIND detecta l'error quan troba la paraula següent; la causa sol estar just abans.
-	~L'opció <code>dnssec-validation</code> està mal escrita.#No. El missatge diu que falta un <code>;</code> abans d'ella.
 	~Cal afegir <code>;</code> després de <code>dnssec-validation</code>.#No necessàriament\: el problema és abans, no després.
 	~L'error és en la línia 6 de la zona.#No. El fitxer indicat és <code>named.conf.options</code>, no el fitxer de zona.
+	=Falta <code>;</code> a la línia anterior.#Correcte. BIND detecta l'error quan troba la paraula següent; la causa sol estar just abans.
+	~L'opció <code>dnssec-validation</code> està mal escrita.#No. El missatge diu que falta un <code>;</code> abans d'ella.
 	####<p>Llig el missatge sencer\: <strong>fitxer\:línia\: missatge</strong>. «missing ';' before X» vol dir que la línia anterior a X no acaba en <code>;</code>.</p>
 }
 
 ::DNS-032 Error en named.conf::[html]<p>Has afegit una zona en <code>named.conf.local</code> i obtens aquest error, que apunta a <code>named.conf</code>, fitxer que no has tocat\:</p><pre>$ sudo named-checkconf -z\n/etc/bind/named.conf\:11\: missing ';' before 'include'</pre><p>Quina és la causa més probable?</p> {
-	=Falta el <code>;</code> després de la clau final <code>\}</code> de la declaració de zona en <code>named.conf.local</code>; l'error es detecta en tornar a <code>named.conf</code>.#Correcte. <code>named.conf</code> inclou els altres fitxers; quan acaba <code>named.conf.local</code> sense <code>\};</code>, l'error apareix en la línia <code>include</code> següent.
+	~Falta un <code>;</code> al fitxer de zona.#No. Els fitxers de zona no usen <code>;</code> com a terminador (és el comentari).
+	=Falta <code>;</code> al final de la zona en el fitxer inclòs.#Correcte. <code>named.conf</code> inclou els altres fitxers; quan acaba <code>named.conf.local</code> sense <code>\};</code>, l'error apareix en la línia <code>include</code> següent.
 	~<code>named.conf</code> està corromput i s'ha de reinstal·lar BIND.#No. L'error ve d'un fitxer inclòs.
 	~Cal esborrar la línia <code>include</code> de <code>named.conf</code>.#No. Llavors BIND deixaria de llegir altres fitxers de configuració.
-	~Falta un <code>;</code> al fitxer de zona.#No. Els fitxers de zona no usen <code>;</code> com a terminador (és el comentari).
 	####<p>Els blocs de <code>named.conf*</code> acaben en <code>\};</code>. Un error que apunta a un <code>include</code> sovint té l'origen al final del fitxer inclòs anterior.</p>
 }
 
 ::DNS-033 NS sense punt final::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\nzone nomcognom.netsx.es/IN\: NS 'dns1.nomcognom.netsx.es.nomcognom.netsx.es' has no address records (A or AAAA)\nzone nomcognom.netsx.es/IN\: not loaded due to errors.\n_default/nomcognom.netsx.es/IN\: bad zone\nzone localhost/IN\: loaded serial 2\nzone 127.in-addr.arpa/IN\: loaded serial 1\nzone 0.in-addr.arpa/IN\: loaded serial 1\nzone 255.in-addr.arpa/IN\: loaded serial 1</pre><p>Quina és la causa?</p> {
-	=A l'NS li falta el punt final, i BIND ha afegit l'origen\: <code>dns1.nomcognom.netsx.es.nomcognom.netsx.es</code>.#Correcte. Escriu <code>dns1.nomcognom.netsx.es.</code> (amb punt) o simplement <code>dns1</code>.
+	=Falta el punt final de l'NS.#Correcte. Escriu <code>dns1.nomcognom.netsx.es.</code> (amb punt) o simplement <code>dns1</code>.
 	~Falta el registre A de <code>dns1</code>.#No del tot\: el nom que busca BIND està duplicat. L'A de <code>dns1</code> sí que existeix, però el nom de l'NS és un altre.
 	~La zona està declarada dues vegades.#No. Aquest seria un altre missatge («already exists»).
 	~És un avís sense importància.#No. Diu «not loaded due to errors»\: la zona no es serveix.
@@ -284,31 +284,31 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/04 named-checkconf i named-checkzo
 }
 
 ::DNS-034 MX cap a CNAME::[html]<p>Obtens aquesta eixida i el codi de retorn és 0\:</p><pre>$ sudo named-checkconf -z\nzone nomcognom.netsx.es/IN\: nomcognom.netsx.es/MX 'web.nomcognom.netsx.es' is a CNAME (illegal)\nzone nomcognom.netsx.es/IN\: loaded serial 2026120401\nzone localhost/IN\: loaded serial 2\nzone 127.in-addr.arpa/IN\: loaded serial 1\nzone 0.in-addr.arpa/IN\: loaded serial 1\nzone 255.in-addr.arpa/IN\: loaded serial 1</pre><p>Quina interpretació és correcta?</p> {
-	=La zona carrega, però el MX apunta a un CNAME, cosa que no està permesa\: cal apuntar a un nom amb A (<code>mail</code>).#Correcte. És un avís que has de corregir, encara que la zona s'haja carregat.
 	~Tot correcte, perquè posa «loaded serial».#No. La primera línia indica un error de contingut («illegal»).
 	~La zona no s'ha carregat.#No. S'ha carregat; per això és fàcil passar-ho per alt.
 	~Cal eliminar el CNAME de <code>web</code>.#No necessàriament\: el CNAME pot existir; el que cal canviar és el destí del MX.
+	=Carrega, però el MX apunta a un CNAME.#Correcte. És un avís que has de corregir, encara que la zona s'haja carregat.
 	####<p>Llig totes les línies, no només l'última. Un missatge pot ser un avís i la zona carregar igualment. La rúbrica penalitza «MX que apunta a un CNAME».</p>
 }
 
 ::DNS-035 CNAME and other data::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\ndns_master_load\: /etc/bind/forward.nomcognom.netsx.es\:16\: web.nomcognom.netsx.es\: CNAME and other data\nzone nomcognom.netsx.es/IN\: loading from master file /etc/bind/forward.nomcognom.netsx.es failed\: CNAME and other data\nzone nomcognom.netsx.es/IN\: not loaded due to errors.</pre><p>Què has fet?</p> {
-	=En la línia 16 has creat un altre registre per a <code>web</code>, que ja és un CNAME.#Correcte. Un nom amb CNAME no pot tindre cap altre registre.
-	~El CNAME apunta a un nom inexistent.#No. El missatge parla d'«other data» en el mateix nom.
 	~Falta el punt final al CNAME.#No. Això donaria un altre tipus de problema.
 	~Els CNAME no estan permesos en BIND.#No. Estan permesos, però sols.
+	=<code>web</code> té un CNAME i un altre registre.#Correcte. Un nom amb CNAME no pot tindre cap altre registre.
+	~El CNAME apunta a un nom inexistent.#No. El missatge parla d'«other data» en el mateix nom.
 	####<p>«CNAME and other data» → el nom té CNAME i un altre registre (A, MX, TXT...). Tria\: o és àlies, o té dades pròpies.</p>
 }
 
 ::DNS-036 File not found::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\n_default/nomcognom.netsx.es/IN\: file not found\nzone nomcognom.netsx.es/IN\: loading from master file /etc/bind/forward.nomcognom.netsx failed\: file not found\nzone nomcognom.netsx.es/IN\: not loaded due to errors.</pre><p>Quina és la causa?</p> {
-	=El nom del fitxer en la directiva <code>file</code> de <code>named.conf.local</code> no coincideix amb el fitxer real (<code>forward.nomcognom.netsx</code> en lloc de <code>forward.nomcognom.netsx.es</code>).#Correcte. Copia el camí exacte o comprova'l amb <code>ls -l</code>.
+	~És normal la primera vegada; BIND el crearà.#No. Per a una zona primària el fitxer l'has de crear tu.
+	=El camí declarat no coincideix amb el fitxer real.#Correcte. Copia el camí exacte o comprova'l amb <code>ls -l</code>.
 	~El fitxer de zona té un error de sintaxi.#No. BIND ni tan sols l'ha pogut obrir.
 	~Cal crear el directori <code>/etc/bind</code>.#No. El directori existeix; el que no existeix és eixe fitxer.
-	~És normal la primera vegada; BIND el crearà.#No. Per a una zona primària el fitxer l'has de crear tu.
 	####<p>Si una zona no carrega, el servidor respondrà SERVFAIL per a eixa zona. Comprova camí, nom i permisos.</p>
 }
 
 ::DNS-037 Serial out of range::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\ndns_rdata_fromtext\: /etc/bind/forward.nomcognom.netsx.es\:2\: near '20261204011'\: out of range\nzone nomcognom.netsx.es/IN\: loading from master file /etc/bind/forward.nomcognom.netsx.es failed\: out of range\nzone nomcognom.netsx.es/IN\: not loaded due to errors.</pre><p>Quin és el problema?</p> {
-	=El serial té 11 xifres i supera el màxim de 32 bits (4294967295).#Correcte. Has afegit una xifra de més\: <code>2026120401</code> és vàlid; <code>20261204011</code>, no.
+	=El serial supera el límit de 32 bits.#Correcte. Has afegit una xifra de més\: <code>2026120401</code> és vàlid; <code>20261204011</code>, no.
 	~El serial ha de tindre exactament 10 xifres.#No. <code>2</code> o <code>26120401</code> també són vàlids; només hi ha un màxim.
 	~El serial no pot començar per 2.#No.
 	~Falta el <code>$TTL</code>.#No. El missatge indica el valor exacte que falla.
@@ -316,31 +316,31 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/04 named-checkconf i named-checkzo
 }
 
 ::DNS-038 Parèntesi sense tancar::[html]<p>Aquesta és la teua zona i l'eixida de la comprovació\:</p><pre>$TTL 300\n@ IN SOA dns1.nomcognom.netsx.es. admin.nomcognom.netsx.es. (\n    2026120401 3600 600 1209600 300\n\n@      IN NS  dns1.nomcognom.netsx.es.\n...\n\n$ sudo named-checkconf -z\ndns_rdata_fromtext\: /etc/bind/forward.nomcognom.netsx.es\:3\: near '@'\: extra input text\nzone nomcognom.netsx.es/IN\: loading from master file /etc/bind/forward.nomcognom.netsx.es failed\: extra input text\nzone nomcognom.netsx.es/IN\: not loaded due to errors.</pre><p>Quin és l'error?</p> {
-	=Falta tancar el parèntesi del SOA; BIND continua llegint la línia següent com si fora part del SOA.#Correcte. «extra input text» apareix perquè <code>@ IN NS ...</code> no encaixa dins del SOA.
 	~La línia de l'NS està mal escrita.#No. L'NS és correcte; BIND l'ha llegit en un context equivocat.
 	~Sobren números en el SOA.#No. Hi ha els cinc necessaris.
 	~Cal posar el SOA en una sola línia obligatòriament.#No. Es pot repartir en diverses línies si tanques el parèntesi.
+	=Falta el parèntesi de tancament del SOA.#Correcte. «extra input text» apareix perquè <code>@ IN NS ...</code> no encaixa dins del SOA.
 	####<p>Un error pot detectar-se en una línia posterior a la causa. Mira també les línies anteriors.</p>
 }
 
 ::DNS-039 Falta el glue::[html]<p>Després d'afegir la delegació de <code>sublin</code> en el pare, obtens\:</p><pre>$ sudo named-checkconf -z\nzone nomcognom.netsx.es/IN\: sublin.nomcognom.netsx.es/NS 'dns1.sublin.nomcognom.netsx.es' has no REQUIRED GLUE address records (A or AAAA)\nzone nomcognom.netsx.es/IN\: loaded serial 2026120401\nzone localhost/IN\: loaded serial 2\nzone 127.in-addr.arpa/IN\: loaded serial 1\nzone 0.in-addr.arpa/IN\: loaded serial 1\nzone 255.in-addr.arpa/IN\: loaded serial 1</pre><p>Quina interpretació és correcta?</p> {
-	=La zona carrega, però falta el registre <code>dns1.sublin IN A IP_SUBLIN</code> (glue); ningú no podrà trobar el servidor de <code>sublin</code>.#Correcte. El nom de l'NS és dins de la zona delegada\: sense glue hi ha una dependència circular.
-	~Tot correcte\: posa «loaded serial».#No. El missatge diu explícitament que falta el glue REQUIRED.
 	~Cal crear el glue en la zona <code>sublin</code>, no en el pare.#No. El glue ha d'estar en el pare (i l'A també en el fill, amb la mateixa IP).
 	~Cal canviar l'NS per la IP de <code>sublin</code>.#No. NS sempre apunta a un nom.
+	=La zona carrega, però falta el glue de <code>sublin</code>.#Correcte. El nom de l'NS és dins de la zona delegada\: sense glue hi ha una dependència circular.
+	~Tot correcte\: posa «loaded serial».#No. El missatge diu explícitament que falta el glue REQUIRED.
 	####<p>Delegació completa en el pare\: <code>sublin IN NS dns1.sublin.nomcognom.netsx.es.</code> + <code>dns1.sublin IN A IP_SUBLIN</code>. Incrementa el serial i fes <code>reload</code>.</p>
 }
 
 ::DNS-040 Bad dotted quad::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\ndns_rdata_fromtext\: /etc/bind/forward.nomcognom.netsx.es\:7\: near '203.0.113.300'\: bad dotted quad\nzone nomcognom.netsx.es/IN\: loading from master file /etc/bind/forward.nomcognom.netsx.es failed\: bad dotted quad\nzone nomcognom.netsx.es/IN\: not loaded due to errors.</pre><p>Quina és la causa?</p> {
-	=La IP de la línia 7 no és una IPv4 vàlida (300 &gt; 255).#Correcte. Cada octet va de 0 a 255.
+	~És una IPv6 i s'ha de posar en un AAAA.#No en aquest cas\: és una IPv4 amb un octet fora de rang.
+	=La IPv4 no és vàlida\: 300 supera 255.#Correcte. Cada octet va de 0 a 255.
 	~Falta el punt final a la IP.#No. Les IP no porten punt final.
 	~Cal escriure la IP entre cometes.#No.
-	~És una IPv6 i s'ha de posar en un AAAA.#No en aquest cas\: és una IPv4 amb un octet fora de rang.
 	####<p>«bad dotted quad» → el valor d'un A no és una IPv4 vàlida. Si hi has posat una IPv6, usa AAAA.</p>
 }
 
 ::DNS-041 IPv6 en un A::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\ndns_rdata_fromtext\: /etc/bind/forward.nomcognom.netsx.es\:7\: near '2001\:db8\:\:10'\: bad dotted quad\nzone nomcognom.netsx.es/IN\: loading from master file /etc/bind/forward.nomcognom.netsx.es failed\: bad dotted quad\nzone nomcognom.netsx.es/IN\: not loaded due to errors.</pre><p>Quina és la causa?</p> {
-	=Has posat una adreça IPv6 en un registre A; havia de ser un AAAA.#Correcte. A només admet IPv4.
+	=Una IPv6 necessita un registre AAAA.#Correcte. A només admet IPv4.
 	~BIND no admet IPv6.#No. L'admet amb registres AAAA.
 	~L'adreça IPv6 està mal escrita.#No. <code>2001\:db8\:\:10</code> és una IPv6 vàlida.
 	~Cal activar <code>listen-on-v6</code>.#No. Això controla on escolta BIND, no el contingut de la zona.
@@ -348,31 +348,31 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/04 named-checkconf i named-checkzo
 }
 
 ::DNS-042 Zona duplicada::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\n/etc/bind/named.conf.local\:6\: zone 'nomcognom.netsx.es'\: already exists previous definition\: /etc/bind/named.conf.local\:1</pre><p>Quina és la causa?</p> {
-	=Has declarat dues vegades la mateixa zona en <code>named.conf.local</code> (línies 1 i 6).#Correcte. Cada zona només es pot declarar una vegada en la mateixa vista.
 	~El fitxer de zona està duplicat en el disc.#No. El problema és en la configuració, no en el fitxer de zona.
 	~Cal reiniciar BIND per esborrar la zona antiga.#No. Cal esborrar la declaració duplicada.
 	~És normal quan hi ha subzones.#No. Les subzones són zones diferents, amb noms diferents.
+	=La mateixa zona està declarada dues vegades.#Correcte. Cada zona només es pot declarar una vegada en la mateixa vista.
 	####<p>Típic en copiar i enganxar blocs. El missatge indica la línia de la segona declaració i la de la primera.</p>
 }
 
 ::DNS-043 Paraula inesperada::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\n/etc/bind/named.conf.local\:2\: 'primari' unexpected</pre><p>Quina és la causa?</p> {
-	=En la línia 2 has escrit malament el tipus de zona\: ha de ser <code>primary</code> (o l'antic <code>master</code>).#Correcte. «'X' unexpected» indica una paraula que BIND no esperava en eixa posició.
-	~Falta un <code>;</code>.#No. El missatge seria «missing ';'».
 	~La zona primària s'ha de declarar en <code>named.conf.options</code>.#No. Les zones es declaren en <code>named.conf.local</code>.
 	~Cal instal·lar el paquet <code>bind9-primari</code>.#No existeix.
+	=El tipus de zona ha de ser <code>primary</code> o <code>master</code>.#Correcte. «'X' unexpected» indica una paraula que BIND no esperava en eixa posició.
+	~Falta un <code>;</code>.#No. El missatge seria «missing ';'».
 	####<p>Valors vàlids de <code>type</code>\: <code>primary</code> (<code>master</code>), <code>secondary</code> (<code>slave</code>), <code>forward</code>, <code>stub</code>, <code>hint</code>...</p>
 }
 
 ::DNS-044 Sense $TTL::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\n/etc/bind/forward.nomcognom.netsx.es\:1\: no TTL specified; using SOA MINTTL instead\nzone nomcognom.netsx.es/IN\: loaded serial 2026120401</pre><p>Quina interpretació és correcta?</p> {
-	=Falta la directiva <code>$TTL</code>; és un avís i BIND usa el MINIMUM del SOA com a TTL per defecte.#Correcte. Afig <code>$TTL 300</code> al principi del fitxer per a controlar-lo tu.
+	~El SOA no té camp MINIMUM.#No. El té; per això BIND l'usa.
+	=Falta <code>$TTL</code>; BIND usa el MINIMUM del SOA.#Correcte. Afig <code>$TTL 300</code> al principi del fitxer per a controlar-lo tu.
 	~La zona no s'ha carregat.#No. Diu «loaded serial».
 	~Cal afegir el TTL a cada registre obligatòriament.#No. És més pràctic posar <code>$TTL</code> una vegada.
-	~El SOA no té camp MINIMUM.#No. El té; per això BIND l'usa.
 	####<p>Avís ≠ error, però indica que un valor no és el que esperes. Corregeix-lo.</p>
 }
 
 ::DNS-045 Dades fora de zona::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\n/etc/bind/forward.nomcognom.netsx.es\:16\: ignoring out-of-zone data (www.google.com)\nzone nomcognom.netsx.es/IN\: loaded serial 2026120401</pre><p>Què vol dir?</p> {
-	=La línia 16 conté un nom que no pertany a la zona; BIND l'ignora.#Correcte. No pots publicar <code>www.google.com</code> des de la teua zona.
+	=El nom és fora de la zona i BIND l'ignora.#Correcte. No pots publicar <code>www.google.com</code> des de la teua zona.
 	~Has segrestat <code>www.google.com</code> per a tot Internet.#No. BIND ignora la dada i, a més, no tens autoritat sobre <code>google.com</code>.
 	~La zona no s'ha carregat.#No. Ha carregat ignorant eixa línia.
 	~Falta el punt final de <code>www.google.com</code>.#No. Precisament té punt final i per això és un nom absolut fora de la zona.
@@ -380,31 +380,31 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/04 named-checkconf i named-checkzo
 }
 
 ::DNS-046 ACL indefinida::[html]<p>Per a autoritzar l'AXFR de la zona del pare a un servidor secundari has escrit <code>allow-transfer \{ sublin; \};</code> i obtens\:</p><pre>$ sudo named-checkconf -z\n/etc/bind/named.conf.options\:4\: undefined ACL 'sublin'\n/etc/bind/named.conf.options\:4\: undefined ACL 'sublin'\n/etc/bind/named.conf.options\:4\: undefined ACL 'sublin'</pre><p>Quina és la causa?</p> {
-	=BIND interpreta <code>sublin</code> com el nom d'una ACL que no existeix; has de posar la IP (<code>203.0.113.20;</code>) o definir l'ACL amb <code>acl</code>.#Correcte. Dins de les llistes d'adreces, una paraula és el nom d'una ACL.
 	~<code>allow-transfer</code> no existeix en BIND 9.18.#No. Existeix i és l'opció que controla l'AXFR.
 	~Cal posar el nom complet <code>dns1.sublin.nomcognom.netsx.es</code>.#No. Les ACL no admeten noms de host; usen IP o xarxes.
 	~Cal reiniciar BIND perquè carregue la zona secundària.#No. És un error de configuració.
+	=<code>sublin</code> és una ACL que no s'ha definit.#Correcte. Dins de les llistes d'adreces, una paraula és el nom d'una ACL.
 	####<p>Opcions vàlides\: <code>allow-transfer \{ 203.0.113.20; \};</code> o <code>acl sublin \{ 203.0.113.20; \};</code> i després <code>allow-transfer \{ sublin; \};</code>. Una delegació de subzona no requereix una transferència AXFR del pare.</p>
 }
 
 ::DNS-047 NS sense A::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\n_default/nomcognom.netsx.es/IN\: bad zone\nzone nomcognom.netsx.es/IN\: NS 'dns1.nomcognom.netsx.es' has no address records (A or AAAA)\nzone nomcognom.netsx.es/IN\: not loaded due to errors.</pre><p>Quina és la causa?</p> {
-	=No existeix el registre A de <code>dns1</code> en la zona.#Correcte. Si l'NS és dins de la zona, BIND exigeix que tinga adreça.
-	~L'NS no té punt final.#No. El nom apareix correcte, sense duplicar l'origen.
 	~Cal posar un AAAA obligatòriament.#No. N'hi ha prou amb un A.
 	~El servidor no té connexió a Internet.#No. És una comprovació del fitxer local.
+	=Falta l'adreça de <code>dns1</code>.#Correcte. Si l'NS és dins de la zona, BIND exigeix que tinga adreça.
+	~L'NS no té punt final.#No. El nom apareix correcte, sense duplicar l'origen.
 	####<p>Compara amb l'error de l'NS sense punt\: ací el nom és correcte, però falta l'A.</p>
 }
 
 ::DNS-048 Zona sense NS::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\nzone nomcognom.netsx.es/IN\: has no NS records\nzone nomcognom.netsx.es/IN\: not loaded due to errors.</pre><p>Quina és la causa?</p> {
-	=La zona no té cap registre NS en l'àpex (potser està comentat amb <code>;</code>).#Correcte. Tota zona necessita SOA i almenys un NS.
+	~És un avís; la zona funciona.#No. Diu «not loaded due to errors».
+	=Falta l'NS en l'àpex de la zona.#Correcte. Tota zona necessita SOA i almenys un NS.
 	~Falta el glue en el pare.#No. Això és la delegació; ací falta l'NS dins de la teua zona.
 	~Cal declarar l'NS en <code>named.conf.local</code>.#No. L'NS va en el fitxer de zona.
-	~És un avís; la zona funciona.#No. Diu «not loaded due to errors».
 	####<p>Mínim d'una zona\: <code>$TTL</code>, SOA, NS i l'A del servidor de noms si és dins de la zona.</p>
 }
 
 ::DNS-049 NS amb IP::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\n/etc/bind/forward.nomcognom.netsx.es\:5\: NS record '203.0.113.10' appears to be an address\n_default/nomcognom.netsx.es/IN\: bad zone\nzone nomcognom.netsx.es/IN\: NS '203.0.113.10.nomcognom.netsx.es' has no address records (A or AAAA)\nzone nomcognom.netsx.es/IN\: not loaded due to errors.</pre><p>Quina és la causa?</p> {
-	=Has posat una IP com a destí de l'NS; ha de ser un nom (<code>dns1.nomcognom.netsx.es.</code>).#Correcte. BIND fins i tot t'ho suggereix\: «appears to be an address».
+	=L'NS ha d'apuntar a un nom.#Correcte. BIND fins i tot t'ho suggereix\: «appears to be an address».
 	~La IP no és vàlida.#No. La IP és vàlida, però en el lloc equivocat.
 	~Cal afegir un punt final a la IP.#No. Seguiria sent incorrecte\: NS ha de contindre un nom.
 	~Falta el registre PTR de la IP.#No. El PTR no té cap relació amb aquest error.
@@ -412,33 +412,33 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/04 named-checkconf i named-checkzo
 }
 
 ::DNS-050 MX sense preferència::[html]<p>Obtens aquesta eixida\:</p><pre>$ sudo named-checkconf -z\ndns_rdata_fromtext\: /etc/bind/forward.nomcognom.netsx.es\:10\: near 'mail.nomcognom.netsx.es.'\: not a valid number\nzone nomcognom.netsx.es/IN\: loading from master file /etc/bind/forward.nomcognom.netsx.es failed\: not a valid number\nzone nomcognom.netsx.es/IN\: not loaded due to errors.</pre><p>Quina és la causa?</p> {
-	=El MX de la línia 10 no té preferència\: BIND esperava un número abans del nom.#Correcte. Ha de ser <code>@ IN MX 10 mail.nomcognom.netsx.es.</code>
 	~El nom <code>mail</code> no existeix.#No. El missatge diu que s'esperava un número.
 	~MX no admet noms absoluts.#No. Els admet i és recomanable.
 	~La línia 10 té un TTL incorrecte.#No.
+	=Al MX li falta la preferència.#Correcte. Ha de ser <code>@ IN MX 10 mail.nomcognom.netsx.es.</code>
 	####<p>«not a valid number» → falta (o sobra) un camp numèric. En MX, la preferència és obligatòria.</p>
 }
 
 ::DNS-051 Checkconf correcte però no resol::[html]<p><code>sudo named-checkconf</code> (sense <code>-z</code>) no mostra res, reinicies BIND i la zona respon SERVFAIL. Què és el més probable?</p> {
-	=Hi ha un error en el fitxer de zona que <code>named-checkconf</code> sense <code>-z</code> no comprova.#Correcte. Executa <code>named-checkconf -z</code> o <code>named-checkzone</code> i revisa <code>journalctl -u named</code>.
-	~BIND té un error intern i cal reinstal·lar-lo.#No. Primer descarta errors en les teues zones.
 	~El Security Group bloqueja el port 53.#No. Si el bloquejara, no rebries cap resposta (temps esgotat), no un SERVFAIL.
 	~Falta esperar la propagació.#No. El servidor és local i autoritatiu; no hi ha res a propagar.
+	=Hi ha un error al fitxer de zona.#Correcte. Executa <code>named-checkconf -z</code> o <code>named-checkzone</code> i revisa <code>journalctl -u named</code>.
+	~BIND té un error intern i cal reinstal·lar-lo.#No. Primer descarta errors en les teues zones.
 	####<p>Que BIND arranque no vol dir que totes les zones s'hagen carregat. Si una zona falla, BIND continua funcionant amb les altres i respon SERVFAIL per a la que falla.</p>
 }
 
 $CATEGORY: $course$/top/DNS - Autodiagnòstic/05 Diagnòstic amb dig i nslookup
 
 ::DNS-052 Resposta autoritativa::[html]<p>Observa aquesta eixida\:</p><pre>$ dig @203.0.113.10 www.nomcognom.netsx.es A +norecurse\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: NOERROR, id\: 1116\n;; flags\: qr aa; QUERY\: 1, ANSWER\: 1, AUTHORITY\: 1, ADDITIONAL\: 2\n\n;; QUESTION SECTION\:\n;www.nomcognom.netsx.es.		IN	A\n\n;; ANSWER SECTION\:\nwww.nomcognom.netsx.es.	300	IN	A	203.0.113.10\n\n;; AUTHORITY SECTION\:\nnomcognom.netsx.es.	300	IN	NS	dns1.nomcognom.netsx.es.\n\n;; ADDITIONAL SECTION\:\ndns1.nomcognom.netsx.es. 300	IN	A	203.0.113.10\n\n;; SERVER\: 203.0.113.10\#53(203.0.113.10) (UDP)</pre><p>Quina interpretació és correcta?</p> {
-	=És una resposta autoritativa (<code>aa</code>) correcta\: <code>www</code> resol a 203.0.113.10.#Correcte. <code>status\: NOERROR</code>, <code>aa</code> i el registre en ANSWER.
+	~La resposta ve d'una memòria cau.#No. Una resposta de memòria cau no porta <code>aa</code>.
+	=És autoritativa i resol <code>www</code>.#Correcte. <code>status\: NOERROR</code>, <code>aa</code> i el registre en ANSWER.
 	~No és autoritativa perquè no apareix <code>ra</code>.#No. <code>ra</code> indica que el servidor ofereix recursió, cosa que no volem en un autoritatiu.
 	~És un error perquè hi ha secció AUTHORITY.#No. L'autoritatiu afig els seus NS a AUTHORITY i el glue a ADDITIONAL.
-	~La resposta ve d'una memòria cau.#No. Una resposta de memòria cau no porta <code>aa</code>.
 	####<p>Flags\: <code>qr</code> resposta, <code>aa</code> autoritativa, <code>rd</code> recursió demanada, <code>ra</code> recursió disponible, <code>tc</code> truncada. Comprova sempre <code>status</code> i <code>flags</code>.</p>
 }
 
 ::DNS-053 WARNING recursion requested::[html]<p>Consultes el teu autoritatiu sense <code>+norecurse</code> i obtens\:</p><pre>$ dig @203.0.113.10 www.nomcognom.netsx.es A\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: NOERROR, id\: 19965\n;; flags\: qr aa rd; QUERY\: 1, ANSWER\: 1, AUTHORITY\: 0, ADDITIONAL\: 1\n;; WARNING\: recursion requested but not available\n\n;; QUESTION SECTION\:\n;www.nomcognom.netsx.es.		IN	A\n\n;; ANSWER SECTION\:\nwww.nomcognom.netsx.es.	300	IN	A	203.0.113.10\n\n;; SERVER\: 203.0.113.10\#53(203.0.113.10) (UDP)</pre><p>Què significa l'avís?</p> {
-	=És normal\: <code>dig</code> demana recursió per defecte (<code>rd</code>) i el servidor, que té <code>recursion no</code>, avisa que no l'ofereix. La resposta és vàlida i autoritativa.#Correcte. Usa <code>+norecurse</code> per a consultar autoritatius i evitar l'avís.
+	=<code>dig</code> demana recursió, però el servidor no l'ofereix.#Correcte. Usa <code>+norecurse</code> per a consultar autoritatius i evitar l'avís.
 	~El servidor està mal configurat\: hauria d'oferir recursió.#No. En AWS volem precisament que no l'oferisca.
 	~La resposta no és fiable.#No. Té <code>aa</code> i NOERROR.
 	~Cal activar <code>recursion yes</code> per a eliminar l'avís.#No. Seria convertir el servidor en un resolutor obert.
@@ -446,31 +446,31 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/05 Diagnòstic amb dig i nslookup
 }
 
 ::DNS-054 NXDOMAIN::[html]<p>Obtens aquesta resposta\:</p><pre>$ dig @203.0.113.10 wwww.nomcognom.netsx.es A +norecurse\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: NXDOMAIN, id\: 24150\n;; flags\: qr aa; QUERY\: 1, ANSWER\: 0, AUTHORITY\: 1, ADDITIONAL\: 1\n\n;; QUESTION SECTION\:\n;wwww.nomcognom.netsx.es.	IN	A\n\n;; AUTHORITY SECTION\:\nnomcognom.netsx.es.	300	IN	SOA	dns1.nomcognom.netsx.es. admin.nomcognom.netsx.es. 2026120401 3600 600 1209600 300\n\n;; SERVER\: 203.0.113.10\#53(203.0.113.10) (UDP)</pre><p>Quina interpretació és correcta?</p> {
-	=El nom <code>wwww.nomcognom.netsx.es</code> no existeix en la zona; l'autoritatiu ho afirma (<code>aa</code>) i adjunta el SOA.#Correcte. Revisa l'ortografia\: has escrit <code>wwww</code>.
 	~El servidor no està funcionant.#No. Ha respost, i amb autoritat.
 	~El registre existeix però no és de tipus A.#No. Això seria NOERROR sense resposta (NODATA).
 	~Cal obrir el port TCP/53.#No. Hi ha resposta; no és un problema de xarxa.
+	=El nom no existeix en la zona.#Correcte. Revisa l'ortografia\: has escrit <code>wwww</code>.
 	####<p>NXDOMAIN \= el nom no existeix. El SOA de la secció AUTHORITY indica quant de temps pot guardar-se la resposta negativa en memòria cau.</p>
 }
 
 ::DNS-055 NODATA::[html]<p>Obtens aquesta resposta\:</p><pre>$ dig @203.0.113.10 www.nomcognom.netsx.es AAAA +norecurse\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: NOERROR, id\: 13447\n;; flags\: qr aa; QUERY\: 1, ANSWER\: 0, AUTHORITY\: 1, ADDITIONAL\: 1\n\n;; QUESTION SECTION\:\n;www.nomcognom.netsx.es.		IN	AAAA\n\n;; AUTHORITY SECTION\:\nnomcognom.netsx.es.	300	IN	SOA	dns1.nomcognom.netsx.es. admin.nomcognom.netsx.es. 2026120401 3600 600 1209600 300\n\n;; SERVER\: 203.0.113.10\#53(203.0.113.10) (UDP)</pre><p>Quina interpretació és correcta?</p> {
-	=El nom <code>www</code> existeix però no té cap registre AAAA (NODATA).#Correcte. <code>NOERROR</code> amb <code>ANSWER\: 0</code> i el SOA en AUTHORITY.
-	~El nom <code>www</code> no existeix.#No. Seria NXDOMAIN.
 	~El servidor està caigut.#No. Ha respost amb autoritat.
 	~La resposta és una referència a un altre servidor.#No. Una referència portaria NS en AUTHORITY, sense <code>aa</code>, no el SOA.
+	=El nom existeix, però no té AAAA.#Correcte. <code>NOERROR</code> amb <code>ANSWER\: 0</code> i el SOA en AUTHORITY.
+	~El nom <code>www</code> no existeix.#No. Seria NXDOMAIN.
 	####<p>NOERROR no sempre vol dir «hi ha resposta». Mira el comptador ANSWER i la secció AUTHORITY.</p>
 }
 
 ::DNS-056 REFUSED per a un nom extern::[html]<p>Per a l'evidència E08 obtens\:</p><pre>$ dig @203.0.113.10 www.google.com A\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: REFUSED, id\: 8025\n;; flags\: qr rd; QUERY\: 1, ANSWER\: 0, AUTHORITY\: 0, ADDITIONAL\: 1\n;; WARNING\: recursion requested but not available\n\n;; QUESTION SECTION\:\n;www.google.com.			IN	A\n\n;; SERVER\: 203.0.113.10\#53(203.0.113.10) (UDP)</pre><p>Quina interpretació és correcta?</p> {
-	=Correcte per a la pràctica\: el teu autoritatiu rebutja resoldre noms aliens perquè té la recursió desactivada.#Exacte. És l'evidència que demostra que no és un resolutor obert.
+	~Error\: <code>www.google.com</code> no existeix.#No. Seria NXDOMAIN, i aquest servidor ni ho ha comprovat.
+	=La recursió està desactivada.#Exacte. És l'evidència que demostra que no és un resolutor obert.
 	~Error\: el servidor no té accés a Internet.#No. REFUSED és una decisió de política, no un problema de connectivitat.
 	~Error\: cal afegir <code>forwarders</code> cap a 8.8.8.8.#No. Un autoritatiu públic no ha de resoldre noms aliens.
-	~Error\: <code>www.google.com</code> no existeix.#No. Seria NXDOMAIN, i aquest servidor ni ho ha comprovat.
 	####<p>REFUSED \= el servidor ha rebut la consulta, però la seua política no li permet respondre-la (recursió, <code>allow-query</code>, zona no servida).</p>
 }
 
 ::DNS-057 Referència del pare::[html]<p>Per a l'evidència E09 consultes el pare per un nom de <code>subwin</code>\:</p><pre>$ dig @203.0.113.10 www.subwin.nomcognom.netsx.es A +norecurse\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: NOERROR, id\: 28385\n;; flags\: qr; QUERY\: 1, ANSWER\: 0, AUTHORITY\: 1, ADDITIONAL\: 2\n\n;; QUESTION SECTION\:\n;www.subwin.nomcognom.netsx.es.	IN	A\n\n;; AUTHORITY SECTION\:\nsubwin.nomcognom.netsx.es. 300	IN	NS	dns1.subwin.nomcognom.netsx.es.\n\n;; ADDITIONAL SECTION\:\ndns1.subwin.nomcognom.netsx.es.	300 IN	A	203.0.113.30\n\n;; SERVER\: 203.0.113.10\#53(203.0.113.10) (UDP)</pre><p>Quina interpretació és correcta?</p> {
-	=És una referència correcta\: el pare no és autoritatiu per a <code>subwin</code> i indica l'NS delegat i el seu glue.#Correcte. No hi ha <code>aa</code>, ANSWER està buida, AUTHORITY té l'NS i ADDITIONAL el glue.
+	=El pare retorna una referència amb NS i glue.#Correcte. No hi ha <code>aa</code>, ANSWER està buida, AUTHORITY té l'NS i ADDITIONAL el glue.
 	~Error\: falta la resposta en ANSWER.#No. El pare no ha de saber la IP de <code>www.subwin</code>; només on preguntar.
 	~Error\: falta el flag <code>aa</code>.#No. En una referència el pare no és autoritatiu per al nom demanat.
 	~Error\: el pare ha de reenviar la consulta a <code>subwin</code>.#No. Amb <code>+norecurse</code> i <code>recursion no</code>, el pare només dona la referència.
@@ -478,31 +478,31 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/05 Diagnòstic amb dig i nslookup
 }
 
 ::DNS-058 SERVFAIL d'un autoritatiu::[html]<p>Consultes el teu servidor i obtens\:</p><pre>$ dig @203.0.113.10 www.sublin.nomcognom.netsx.es A +norecurse\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: SERVFAIL, id\: 50369\n;; flags\: qr; QUERY\: 1, ANSWER\: 0, AUTHORITY\: 0, ADDITIONAL\: 1\n\n;; QUESTION SECTION\:\n;www.sublin.nomcognom.netsx.es.	IN	A\n\n;; SERVER\: 203.0.113.10\#53(203.0.113.10) (UDP)</pre><p>Què és el més probable?</p> {
-	=El servidor té la zona declarada però no l'ha pogut carregar; cal revisar <code>named-checkconf -z</code> i els registres del servei.#Correcte. En aquest cas, la zona tenia un <code>bad dotted quad</code> i no s'havia carregat.
 	~El nom no existeix.#No. Això seria NXDOMAIN.
 	~El Security Group bloqueja la consulta.#No. Hi ha hagut resposta; el bloqueig donaria temps esgotat.
 	~La recursió està desactivada.#No. Això donaria REFUSED, no SERVFAIL.
+	=La zona no s'ha pogut carregar.#Correcte. En aquest cas, la zona tenia un <code>bad dotted quad</code> i no s'havia carregat.
 	####<p>SERVFAIL \= el servidor no ha pogut completar la consulta. En un autoritatiu sovint és una zona que no s'ha carregat; en un resolutor, problemes de delegació, servidors inaccessibles o DNSSEC.</p>
 }
 
 ::DNS-059 AXFR denegat::[html]<p>Des d'una instància d'AWS que <strong>no</strong> està autoritzada fas\:</p><pre>$ dig @203.0.113.10 nomcognom.netsx.es AXFR\n\n; &lt;&lt;&gt;&gt; DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu &lt;&lt;&gt;&gt; @203.0.113.10 nomcognom.netsx.es AXFR\n; (1 server found)\n;; global options\: +cmd\n; Transfer failed.</pre><p>Quina interpretació és correcta?</p> {
-	=La transferència ha estat rebutjada\: és el resultat esperat des d'una IP no autoritzada.#Correcte. Ho controla <code>allow-transfer</code> (global o de la zona).
-	~El servidor està caigut.#No. dig ha contactat amb el servidor; si no, diria «no servers could be reached».
 	~Cal fer l'AXFR per UDP.#No. L'AXFR sempre va per TCP.
 	~La zona està buida.#No. Una zona buida no carregaria (li faltarien SOA i NS).
+	=L'AXFR ha estat rebutjat.#Correcte. Ho controla <code>allow-transfer</code> (global o de la zona).
+	~El servidor està caigut.#No. dig ha contactat amb el servidor; si no, diria «no servers could be reached».
 	####<p>Prova sempre els dos casos\: AXFR permés des de la IP autoritzada i denegat des de qualsevol altra.</p>
 }
 
 ::DNS-060 AXFR permés::[html]<p>Des de la instància <code>sublin</code> (203.0.113.20) obtens\:</p><pre>$ dig @203.0.113.10 nomcognom.netsx.es AXFR      (executat des de 203.0.113.20)\n\nnomcognom.netsx.es.	300	IN	SOA	dns1.nomcognom.netsx.es. admin.nomcognom.netsx.es. 2026120401 3600 600 1209600 300\nnomcognom.netsx.es.	300	IN	MX	10 mail.nomcognom.netsx.es.\nnomcognom.netsx.es.	300	IN	TXT	"Zona de NOM COGNOM"\nnomcognom.netsx.es.	300	IN	NS	dns1.nomcognom.netsx.es.\ndns1.nomcognom.netsx.es. 300	IN	A	203.0.113.10\nmail.nomcognom.netsx.es. 300	IN	A	203.0.113.10\nsubwin.nomcognom.netsx.es. 300	IN	NS	dns1.subwin.nomcognom.netsx.es.\ndns1.subwin.nomcognom.netsx.es.	300 IN	A	203.0.113.30\nweb.nomcognom.netsx.es.	300	IN	CNAME	www.nomcognom.netsx.es.\nwww.nomcognom.netsx.es.	300	IN	A	203.0.113.10\nnomcognom.netsx.es.	300	IN	SOA	dns1.nomcognom.netsx.es. admin.nomcognom.netsx.es. 2026120401 3600 600 1209600 300\n;; SERVER\: 203.0.113.10\#53(203.0.113.10) (TCP)\n;; XFR size\: 11 records (messages 1, bytes 336)</pre><p>Quina interpretació és correcta?</p> {
-	=L'AXFR funciona\: el SOA apareix al principi i al final, i s'ha fet per TCP.#Correcte. El SOA repetit marca l'inici i el final de la transferència.
+	~S'ha fet per UDP.#No. La línia SERVER indica (TCP).
+	=L'AXFR funciona correctament.#Correcte. El SOA repetit marca l'inici i el final de la transferència.
 	~Error\: el SOA està duplicat en la zona.#No. És el format normal d'una AXFR.
 	~És perillós\: qualsevol pot veure la zona.#No necessàriament\: només si <code>allow-transfer</code> ho permet a tothom. Comprova també la denegació.
-	~S'ha fet per UDP.#No. La línia SERVER indica (TCP).
 	####<p>AXFR \= còpia completa de la zona per TCP/53. L'origen que veu el servidor és l'IP des de la qual fas la prova (Elastic IP o IP privada dins de la VPC).</p>
 }
 
 ::DNS-061 Connection refused::[html]<p>Des d'una altra instància d'AWS obtens\:</p><pre>$ dig @203.0.113.20 www.sublin.nomcognom.netsx.es A +time\=2 +tries\=1\n;; communications error to 203.0.113.20\#53\: connection refused\n\n; &lt;&lt;&gt;&gt; DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu &lt;&lt;&gt;&gt; @203.0.113.20 www.sublin.nomcognom.netsx.es A +time\=2 +tries\=1\n; (1 server found)\n;; global options\: +cmd\n;; no servers could be reached</pre><p>Què és el més probable?</p> {
-	=La màquina és accessible, però ningú escolta en el port 53 (BIND aturat o <code>listen-on</code> incorrecte).#Correcte. «connection refused» vol dir que l'equip ha respost que el port està tancat.
+	=Ningú escolta al port 53.#Correcte. «connection refused» vol dir que l'equip ha respost que el port està tancat.
 	~El Security Group descarta el trànsit.#No. Un Security Group descarta en silenci\: donaria «timed out».
 	~La zona no existeix.#No. Seria una resposta DNS (REFUSED o SERVFAIL), no un error de comunicació.
 	~Cal esperar la propagació DNS.#No. No hi ha cap resolució pendent\: és una connexió directa a una IP.
@@ -510,31 +510,31 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/05 Diagnòstic amb dig i nslookup
 }
 
 ::DNS-062 Timed out::[html]<p>Des del teu ordinador de l'aula, connectat a la xarxa de Conselleria, obtens\:</p><pre>$ dig @203.0.113.20 www.sublin.nomcognom.netsx.es A +time\=2 +tries\=1\n;; communications error to 203.0.113.20\#53\: timed out\n\n; &lt;&lt;&gt;&gt; DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu &lt;&lt;&gt;&gt; @203.0.113.20 www.sublin.nomcognom.netsx.es A +time\=2 +tries\=1\n; (1 server found)\n;; global options\: +cmd\n;; no servers could be reached</pre><p>Quina interpretació és correcta?</p> {
-	=El temps esgotat no identifica la causa. Cal repetir la prova des d'una altra xarxa, per exemple una instància d'AWS.#Correcte. Pot haver-hi filtratge o un altre problema de xarxa; comprova també el servei i el tallafoc.
 	~El nom no existeix (NXDOMAIN).#No. Un NXDOMAIN és una resposta; açò és absència de resposta.
 	~El Security Group de la instància bloqueja el port 53.#És una possibilitat, però aquesta prova no permet assegurar-ho. Repeteix-la des d'una EC2 i revisa la configuració.
 	~Cal augmentar <code>+time</code> fins que responga.#Pot ajudar en xarxes lentes, però no és el diagnòstic.
+	=No identifica la causa; cal contrastar la prova.#Correcte. Pot haver-hi filtratge o un altre problema de xarxa; comprova també el servei i el tallafoc.
 	####<p>Temps esgotat \= possible filtratge o problema de xarxa, però no diu on. En proves de l'aula s'ha observat que la xarxa de Conselleria pot interceptar consultes amb servidor explícit; comprova si continua passant i contrasta el resultat des d'AWS.</p>
 }
 
 ::DNS-063 UDP sí, TCP no::[html]<p>Obtens aquestes dues eixides consecutives\:</p><pre>$ dig @203.0.113.20 sublin.nomcognom.netsx.es SOA +norecurse +notcp +ignore\n...\n;; flags\: qr aa; QUERY\: 1, ANSWER\: 1, AUTHORITY\: 1, ADDITIONAL\: 2\n...\n;; SERVER\: 203.0.113.20\#53(203.0.113.20) (UDP)\n\n$ dig @203.0.113.20 sublin.nomcognom.netsx.es SOA +norecurse +tcp +time\=2 +tries\=1\n;; Connection to 203.0.113.20\#53(203.0.113.20) for sublin.nomcognom.netsx.es failed\: timed out.\n;; no servers could be reached</pre><p>Quin és el diagnòstic?</p> {
-	=UDP/53 està obert però TCP/53 està filtrat (Security Group o tallafoc).#Correcte. Afig la regla TCP/53 al SG i, si està actiu, a UFW.
-	~BIND no admet TCP.#No. BIND escolta per UDP i TCP.
 	~És normal\: TCP només s'usa per a AXFR.#No. TCP és necessari també per a consultes; la pràctica exigeix les dues.
 	~La zona no s'ha carregat.#No. La consulta UDP ha rebut una resposta autoritativa.
+	=TCP/53 sembla filtrat.#Correcte. Afig la regla TCP/53 al SG i, si està actiu, a UFW.
+	~BIND no admet TCP.#No. BIND escolta per UDP i TCP.
 	####<p>Que funcione UDP no prova que funcione TCP. Per això l'evidència E08 demana totes dues.</p>
 }
 
 ::DNS-064 +short::[html]<p>Per què no és una bona evidència <code>dig www.nomcognom.netsx.es +short</code> → <code>203.0.113.10</code>?</p> {
-	=Perquè amaga l'estat, els flags (<code>aa</code>), el servidor consultat i les seccions.#Correcte. Per a una evidència cal la resposta completa.
+	~Perquè només funciona amb IPv6.#No.
+	=Amaga flags, estat i servidor.#Correcte. Per a una evidència cal la resposta completa.
 	~Perquè <code>+short</code> sempre dona IP antigues.#No. Mostra la mateixa resposta, però retallada.
 	~Perquè no funciona per UDP.#No.
-	~Perquè només funciona amb IPv6.#No.
 	####<p><code>+short</code> és pràctic per a scripts. En una evidència no es veu si la resposta és autoritativa, de quin servidor ve ni si és NODATA (eixida buida).</p>
 }
 
 ::DNS-065 Lectura d'un CNAME::[html]<p>Consultes l'A de <code>web</code>\:</p><pre>$ dig @203.0.113.10 web.nomcognom.netsx.es A +norecurse\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: NOERROR, id\: 57211\n;; flags\: qr aa; QUERY\: 1, ANSWER\: 2, AUTHORITY\: 1, ADDITIONAL\: 2\n\n;; QUESTION SECTION\:\n;web.nomcognom.netsx.es.		IN	A\n\n;; ANSWER SECTION\:\nweb.nomcognom.netsx.es.	300	IN	CNAME	www.nomcognom.netsx.es.\nwww.nomcognom.netsx.es.	300	IN	A	203.0.113.10</pre><p>Quina interpretació és correcta?</p> {
-	=<code>web</code> és un àlies de <code>www</code>; el servidor retorna el CNAME i també l'A de <code>www</code>.#Correcte. ANSWER té 2 registres\: el CNAME i l'A del destí.
+	=<code>web</code> és un àlies; la resposta inclou CNAME i A.#Correcte. ANSWER té 2 registres\: el CNAME i l'A del destí.
 	~<code>web</code> té dos registres A.#No. Un és CNAME.
 	~Error\: un CNAME no pot aparéixer en una consulta A.#No. El servidor retorna el CNAME i el segueix si el destí és en la mateixa zona.
 	~El navegador serà redirigit a <code>www</code>.#No. El CNAME no és una redirecció HTTP.
@@ -542,31 +542,31 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/05 Diagnòstic amb dig i nslookup
 }
 
 ::DNS-066 Lectura d'un MX::[html]<p>Consultes el MX de la zona\:</p><pre>$ dig @203.0.113.10 nomcognom.netsx.es MX +norecurse\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: NOERROR, id\: 36875\n;; flags\: qr aa; QUERY\: 1, ANSWER\: 1, AUTHORITY\: 1, ADDITIONAL\: 3\n\n;; ANSWER SECTION\:\nnomcognom.netsx.es.	300	IN	MX	10 mail.nomcognom.netsx.es.\n\n;; AUTHORITY SECTION\:\nnomcognom.netsx.es.	300	IN	NS	dns1.nomcognom.netsx.es.\n\n;; ADDITIONAL SECTION\:\nmail.nomcognom.netsx.es. 300	IN	A	203.0.113.10\ndns1.nomcognom.netsx.es. 300	IN	A	203.0.113.10</pre><p>Quina interpretació és correcta?</p> {
-	=El correu es lliura a <code>mail.nomcognom.netsx.es</code> (preferència 10); el servidor afig l'A de <code>mail</code> a ADDITIONAL.#Correcte. Aquesta resposta és una bona evidència per al criteri f).
 	~El MX apunta a la IP 203.0.113.10.#No. Apunta a un nom; la IP és l'A d'eixe nom.
 	~Hi ha 3 servidors de correu.#No. ADDITIONAL té 3 entrades, però només hi ha un MX.
 	~El MX és incorrecte perquè <code>mail</code> i <code>dns1</code> tenen la mateixa IP.#No. Poden compartir IP.
+	=El MX apunta a <code>mail</code> i ADDITIONAL inclou el seu A.#Correcte. Aquesta resposta és una bona evidència per al criteri f).
 	####<p>Comprova que el nom del MX té el seu A i que no és un CNAME.</p>
 }
 
 ::DNS-067 Què prova dig @IP::[html]<p><code>dig @203.0.113.20 www.sublin.nomcognom.netsx.es A +norecurse</code> respon bé amb <code>aa</code>. Què has demostrat?</p> {
-	=Que el servidor <code>sublin</code> serveix el registre; no que la delegació des del pare funcione.#Correcte. En indicar <code>@IP</code> evites el descobriment del servidor.
-	~Que tot Internet ja pot resoldre el nom.#No. Falta comprovar la referència del pare, <code>+trace</code> i un resolutor públic.
 	~Que el glue del pare és correcte.#No. No has preguntat al pare.
 	~Res, perquè <code>+norecurse</code> invalida la prova.#No. És la manera correcta de consultar un autoritatiu.
+	=Que <code>sublin</code> serveix el registre consultat.#Correcte. En indicar <code>@IP</code> evites el descobriment del servidor.
+	~Que tot Internet ja pot resoldre el nom.#No. Falta comprovar la referència del pare, <code>+trace</code> i un resolutor públic.
 	####<p>Seqüència\: autoritatiu directe (E07) → referència del pare (E09) → <code>+trace</code> i resolutor públic (E10).</p>
 }
 
 ::DNS-068 Per a què serveix +trace::[html]<p>Què fa <code>dig +trace www.subwin.nomcognom.netsx.es A</code>?</p> {
-	=Segueix les referències des de l'arrel (<code>.</code> → <code>es.</code> → <code>netsx.es.</code> → pare → <code>subwin</code>) i mostra qui respon en cada pas.#Correcte. És la millor evidència de la cadena de delegació.
+	~Fa una transferència de zona.#No. Això és AXFR.
+	=Segueix i mostra les referències des de l'arrel.#Correcte. És la millor evidència de la cadena de delegació.
 	~Mostra el camí de xarxa (routers) fins al servidor DNS.#No. Això és <code>traceroute</code>.
 	~Consulta el resolutor configurat i mostra la seua memòria cau.#No. <code>+trace</code> fa les consultes iteratives des de la teua màquina.
-	~Fa una transferència de zona.#No. Això és AXFR.
 	####<p><code>+trace</code> necessita eixida DNS directa a Internet. En xarxes amb filtratge (com la de Conselleria) pot fallar; fes-lo des d'una instància d'AWS.</p>
 }
 
 ::DNS-069 Non-authoritative answer::[html]<p>Amb <code>nslookup</code> obtens\:</p><pre>$ nslookup -type\=TXT faith.subwin.nomcognom.netsx.es\nServer\:		198.51.100.53\nAddress\:	198.51.100.53\#53\n\nNon-authoritative answer\:\nfaith.subwin.nomcognom.netsx.es	text \= "El significat de la vida es 42"</pre><p>Què significa «Non-authoritative answer»?</p> {
-	=La resposta ve de la memòria cau d'un resolutor; pot ser perfectament correcta.#Correcte. «Non-authoritative» indica qui respon, no si la dada és bona.
+	=No és autoritativa, però pot ser correcta.#Correcte. «Non-authoritative» indica qui respon, no si la dada és bona.
 	~La dada és falsa.#No. Només vol dir que el servidor que respon no és l'autoritatiu.
 	~La delegació està mal feta.#No. És el missatge normal en consultar un resolutor.
 	~Cal reiniciar el servidor DNS.#No.
@@ -574,33 +574,33 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/05 Diagnòstic amb dig i nslookup
 }
 
 ::DNS-070 Accents en TXT::[html]<p>Canvies el TXT a «Se perdió en su propio museo» i <code>dig</code> mostra\:</p><pre>$ dig @203.0.113.30 faith.subwin.nomcognom.netsx.es TXT +norecurse     (10\:00\:27)\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: NOERROR, id\: 63298\n;; flags\: qr aa; QUERY\: 1, ANSWER\: 1, AUTHORITY\: 1, ADDITIONAL\: 2\n\n;; ANSWER SECTION\:\nfaith.subwin.nomcognom.netsx.es. 3600 IN TXT	"Se perdi\\195\\179 en su propio museo"\n\n;; SERVER\: 203.0.113.30\#53(203.0.113.30) (UDP)</pre><p>Què vol dir <code>\\195\\179</code>?</p> {
-	=És correcte\: <code>\\195\\179</code> són els dos octets UTF-8 de la «ó» escrits en decimal.#Correcte. <code>dig</code> mostra en decimal els octets que no són ASCII imprimible.
 	~El text s'ha corromput en el servidor.#No. Les dades són correctes; és la forma de mostrar-les.
 	~Windows DNS no admet accents.#No. El text s'ha emmagatzemat bé.
 	~Cal escriure el TXT en base64.#No.
+	=Són els octets UTF-8 de la «ó».#Correcte. <code>dig</code> mostra en decimal els octets que no són ASCII imprimible.
 	####<p>Llig les eixides abans de concloure que hi ha un error. 0xC3 0xB3 \= 195 179 \= «ó» en UTF-8.</p>
 }
 
 ::DNS-071 dig -x::[html]<p>Quin nom consulta realment <code>dig -x 203.0.113.10</code>?</p> {
-	=<code>10.113.0.203.in-addr.arpa.</code> de tipus PTR.#Correcte. Els octets s'inverteixen i s'afig <code>in-addr.arpa.</code>
-	~<code>203.0.113.10.in-addr.arpa.</code> de tipus A.#No. L'ordre s'inverteix i el tipus és PTR.
 	~Busca tots els A que tenen eixa IP.#No. DNS no pot fer cerques inverses sobre els A.
 	~<code>203.0.113.10</code> de tipus PTR en la teua zona.#No. La resolució inversa usa l'arbre <code>in-addr.arpa</code>.
+	=<code>10.113.0.203.in-addr.arpa.</code> de tipus PTR.#Correcte. Els octets s'inverteixen i s'afig <code>in-addr.arpa.</code>
+	~<code>203.0.113.10.in-addr.arpa.</code> de tipus A.#No. L'ordre s'inverteix i el tipus és PTR.
 	####<p>La zona inversa és independent de la directa. L'autoritat sobre <code>in-addr.arpa</code> d'una IP pública és del propietari de la xarxa (AWS), no teua.</p>
 }
 
 ::DNS-072 TTL que baixa::[html]<p>Fas la mateixa consulta al resolutor amb 25 segons de diferència\:</p><pre>$ dig faith.subwin.nomcognom.netsx.es TXT        (10\:00\:00, resolutor 198.51.100.53)\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: NOERROR, id\: 51987\n;; flags\: qr rd ra; QUERY\: 1, ANSWER\: 1, AUTHORITY\: 0, ADDITIONAL\: 1\n\n;; ANSWER SECTION\:\nfaith.subwin.nomcognom.netsx.es. 3600 IN TXT	"El significat de la vida es 42"\n\n;; SERVER\: 198.51.100.53\#53(198.51.100.53) (UDP)\n\n$ dig faith.subwin.nomcognom.netsx.es TXT        (10\:00\:25, resolutor 198.51.100.53)\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: NOERROR, id\: 24962\n;; flags\: qr rd ra; QUERY\: 1, ANSWER\: 1, AUTHORITY\: 0, ADDITIONAL\: 1\n\n;; ANSWER SECTION\:\nfaith.subwin.nomcognom.netsx.es. 3575 IN TXT	"El significat de la vida es 42"</pre><p>Quina interpretació és correcta?</p> {
-	=La resposta ve de la memòria cau del resolutor; el TTL indica quants segons li queden a eixa còpia.#Correcte. 3600 → 3575 en 25 s. No hi ha <code>aa</code>\: no és l'autoritatiu.
+	~És un error del resolutor.#No. És el funcionament normal de la memòria cau.
+	=El TTL restant de la còpia en memòria cau baixa.#Correcte. 3600 → 3575 en 25 s. No hi ha <code>aa</code>\: no és l'autoritatiu.
 	~L'autoritatiu ha canviat el TTL.#No. L'autoritatiu sempre respon amb el TTL configurat (3600).
 	~El registre s'esborrarà en 3575 segons de l'autoritatiu.#No. Només caduca la còpia del resolutor.
-	~És un error del resolutor.#No. És el funcionament normal de la memòria cau.
 	####<p>TTL constant + <code>aa</code> → autoritatiu. TTL que baixa sense <code>aa</code> → còpia en memòria cau d'un resolutor.</p>
 }
 
 $CATEGORY: $course$/top/DNS - Autodiagnòstic/06 Memòria cau i TTL
 
 ::DNS-073 Valor antic en el resolutor::[html]<p>A les 10\:00\:27 consultes l'autoritatiu de <code>subwin</code> des d'una instància d'AWS (<code>dig @</code>) i, des de l'ordinador de l'aula, el resolutor de la xarxa (<code>dig</code> sense <code>@</code>)\:</p><pre>$ dig @203.0.113.30 faith.subwin.nomcognom.netsx.es TXT +norecurse     (10\:00\:27)\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: NOERROR, id\: 63298\n;; flags\: qr aa; QUERY\: 1, ANSWER\: 1, AUTHORITY\: 1, ADDITIONAL\: 2\n\n;; ANSWER SECTION\:\nfaith.subwin.nomcognom.netsx.es. 3600 IN TXT	"Se perdi\\195\\179 en su propio museo"\n\n;; SERVER\: 203.0.113.30\#53(203.0.113.30) (UDP)\n\n$ dig faith.subwin.nomcognom.netsx.es TXT        (10\:00\:27, resolutor 198.51.100.53)\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: NOERROR, id\: 56665\n;; flags\: qr rd ra; QUERY\: 1, ANSWER\: 1, AUTHORITY\: 0, ADDITIONAL\: 1\n\n;; ANSWER SECTION\:\nfaith.subwin.nomcognom.netsx.es. 3573 IN TXT	"El significat de la vida es 42"</pre><p>Quina és la interpretació correcta?</p> {
-	=L'autoritatiu ja té el text nou; el resolutor manté la còpia antiga fins que caduque el seu TTL (uns 3573 s més).#Correcte. El canvi està ben fet; només cal esperar o consultar l'autoritatiu.
+	=L'autoritatiu té el valor nou; el resolutor, l'antic.#Correcte. El canvi està ben fet; només cal esperar o consultar l'autoritatiu.
 	~El canvi no s'ha guardat a Windows DNS.#No. L'autoritatiu ja respon el text nou amb <code>aa</code>.
 	~Cal incrementar el serial perquè el resolutor actualitze.#No. El resolutor no consulta el serial.
 	~Cal reiniciar el servei DNS de Windows.#No. L'autoritatiu ja respon bé; reiniciar-lo no afecta la memòria cau d'un altre servidor.
@@ -608,31 +608,31 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/06 Memòria cau i TTL
 }
 
 ::DNS-074 ipconfig /flushdns::[html]<p>En l'ordinador de l'aula (Windows) executes <code>ipconfig /flushdns</code> i continues veient el text antic. Per què?</p> {
-	=Has buidat la memòria cau local de l'equip, però no la del resolutor de la xarxa, que és qui guarda la còpia.#Correcte. No pots buidar la memòria cau d'un resolutor que no administres.
 	~L'ordre no funciona en Windows.#No. Funciona, però només afecta la memòria cau del client.
 	~Cal executar-la com a administrador en el servidor <code>subwin</code>.#No. <code>subwin</code> és autoritatiu; no té la còpia antiga.
 	~Perquè el TXT no es guarda en memòria cau.#No. Tots els tipus de registre es poden guardar en memòria cau.
+	=S'ha buidat la memòria local, no la del resolutor.#Correcte. No pots buidar la memòria cau d'un resolutor que no administres.
 	####<p>Capes de memòria cau\: navegador/aplicació → sistema operatiu → resolutor de la xarxa → (reenviadors). Cada una té la seua.</p>
 }
 
 ::DNS-075 TTL per defecte de Windows DNS::[html]<p>Has creat el TXT en Windows DNS sense tocar el TTL. Quin TTL té?</p> {
-	=1 hora (3600 s), el TTL mínim per defecte de la zona en Windows DNS.#Correcte. Per això un canvi pot tardar fins a una hora a veure's en un resolutor que ja tenia la dada.
-	~300 s, igual que en BIND.#No. Els 300 s són del <code>$TTL</code> que tu has posat en les zones BIND.
 	~0 s, no es guarda en memòria cau.#No.
 	~24 hores.#No en Windows DNS per defecte.
+	=1 hora (3600 s), per defecte.#Correcte. Per això un canvi pot tardar fins a una hora a veure's en un resolutor que ja tenia la dada.
+	~300 s, igual que en BIND.#No. Els 300 s són del <code>$TTL</code> que tu has posat en les zones BIND.
 	####<p>En Windows DNS el TTL per defecte està en les propietats del SOA de la zona (TTL mínim/predeterminat). Es pot canviar per registre en la vista avançada.</p>
 }
 
 ::DNS-076 Memòria cau negativa::[html]<p>Abans de crear <code>faith</code>, ja l'havies consultat des de l'aula i havies obtingut NXDOMAIN. Després el crees. Què pot passar?</p><pre>$ dig faith.subwin.nomcognom.netsx.es TXT          (resolutor 198.51.100.53)\n\n;; -&gt;&gt;HEADER&lt;&lt;- opcode\: QUERY, status\: NXDOMAIN, id\: 61558\n;; flags\: qr rd ra; QUERY\: 1, ANSWER\: 0, AUTHORITY\: 1, ADDITIONAL\: 1\n\n;; AUTHORITY SECTION\:\nsubwin.nomcognom.netsx.es. 3600	IN	SOA	dns1.subwin.nomcognom.netsx.es. hostmaster.subwin.nomcognom.netsx.es. 6 900 600 86400 3600</pre><p>Observa el SOA d'una resposta negativa real d'aquest resolutor.</p> {
-	=El resolutor pot continuar responent NXDOMAIN durant el TTL negatiu (mínim entre el TTL del SOA i el seu MINIMUM).#Correcte. També es guarden les respostes negatives.
+	~El registre no es podrà resoldre mai més.#No. Quan caduque la resposta negativa, tornarà a preguntar.
+	=El resolutor pot conservar temporalment l'NXDOMAIN.#Correcte. També es guarden les respostes negatives.
 	~Res\: les respostes negatives no es guarden.#No. Es guarden (RFC 2308).
 	~El resolutor detecta el canvi immediatament perquè ha canviat el serial.#No. El resolutor no compara serials.
-	~El registre no es podrà resoldre mai més.#No. Quan caduque la resposta negativa, tornarà a preguntar.
 	####<p>No consultes un nom abans de crear-lo si vols una prova neta. En <code>subwin</code> (Windows), el SOA té TTL i MINIMUM de 3600 s.</p>
 }
 
 ::DNS-077 Baixar el TTL després::[html]<p>Després de canviar el TXT, baixes el TTL del registre a 60 s. Els clients de l'aula veuran el canvi abans?</p> {
-	=No\: el resolutor ja guarda la còpia antiga amb el TTL antic; baixar-lo ara només afectarà les còpies futures.#Correcte. El TTL s'ha de baixar abans del canvi, i esperar que caduque l'anterior.
+	=No\: encara conserva el TTL antic.#Correcte. El TTL s'ha de baixar abans del canvi, i esperar que caduque l'anterior.
 	~Sí\: el resolutor rep el nou TTL immediatament.#No. El resolutor no torna a preguntar fins que caduca la seua còpia.
 	~Sí, si a més incrementes el serial.#No. El serial no afecta els resolutors.
 	~No, perquè el TTL mínim permés és 3600.#No. Es poden posar TTL més baixos.
@@ -640,33 +640,33 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/06 Memòria cau i TTL
 }
 
 ::DNS-078 Càlcul de caducitat::[html]<p>Un resolutor guarda <code>faith</code> a les 10\:00 amb TTL 3600. Canvies el valor a les 10\:05. Quan caduca la còpia, si el resolutor respecta el TTL?</p> {
-	=A les 11\:00.#Correcte. La còpia caduca 3600 s després de guardar-la, no després del canvi.
 	~A les 11\:05.#No. El rellotge comença quan el resolutor guarda la dada, no quan tu la canvies.
 	~A les 10\:05.#No. El resolutor no sap que has fet un canvi.
 	~Al cap de 48 hores.#No. No hi ha cap termini fix de propagació.
+	=A les 11\:00.#Correcte. La còpia caduca 3600 s després de guardar-la, no després del canvi.
 	####<p>La caducitat no provoca necessàriament una consulta immediata\: el resolutor pot esperar fins que un client torne a demanar el registre. Algunes polítiques de memòria cau poden modificar el temps efectiu.</p>
 }
 
 ::DNS-079 Diferència de TTL en el resolutor::[html]<p>Has configurat un TTL de 60 s al TXT, però el resolutor de l'aula mostra <code>faith ... 3540 IN TXT ...</code>. Què has de comprovar?</p> {
-	=El TTL que publica l'autoritatiu i si el resolutor conserva una còpia anterior; després investiga la seua política de memòria cau.#Correcte. Un TTL major és una pista, però per si sol no identifica la causa.
-	~Que el TTL de l'autoritatiu és 3600.#Comprova-ho amb <code>dig @IP_SUBWIN ... +norecurse</code> des d'una instància d'AWS; si mostra 60, no és així.
 	~Que el registre és autoritatiu.#No es pot concloure només a partir del TTL\: revisa també els flags i el servidor que respon.
 	~Que la delegació està mal feta.#No. La diferència de TTL no demostra una delegació incorrecta.
+	=El TTL autoritatiu i la memòria cau.#Correcte. Un TTL major és una pista, però per si sol no identifica la causa.
+	~Que el TTL de l'autoritatiu és 3600.#Comprova-ho amb <code>dig @IP_SUBWIN ... +norecurse</code> des d'una instància d'AWS; si mostra 60, no és així.
 	####<p>Compara la resposta autoritativa amb la del resolutor i comprova si existia una còpia anterior amb un TTL més alt. Una política de TTL mínim és una possible explicació, no l'única.</p>
 }
 
 ::DNS-080 Comprovar que el canvi és bo::[html]<p>Vols assegurar-te que el canvi del TXT està ben fet malgrat la memòria cau de l'aula. Quina és la millor prova?</p> {
-	=Des d'una instància d'AWS, <code>dig @203.0.113.30 faith.subwin.nomcognom.netsx.es TXT +norecurse</code> i comprovar el text nou amb <code>aa</code>.#Correcte. Consultar l'autoritatiu evita totes les memòries cau. Des de l'aula no es pot, perquè Conselleria intercepta les consultes amb <code>@</code>.
+	~Reiniciar l'ordinador de l'aula.#No. La còpia és en el resolutor de la xarxa.
+	=Consultar l'autoritatiu des d'AWS.#Correcte. Consultar l'autoritatiu evita totes les memòries cau. Des de l'aula no es pot, perquè Conselleria intercepta les consultes amb <code>@</code>.
 	~Recarregar el navegador amb Ctrl+F5.#No. El navegador no intervé en una consulta TXT.
 	~<code>dig faith.subwin.nomcognom.netsx.es TXT +short</code>#No. Usa el resolutor de l'aula i amaga el TTL i els flags.
-	~Reiniciar l'ordinador de l'aula.#No. La còpia és en el resolutor de la xarxa.
 	####<p>Primer comprova la font (autoritatiu) des d'AWS. Després, si cal, compara amb el resolutor de l'aula (<code>dig nom</code> sense <code>@</code>).</p>
 }
 
 $CATEGORY: $course$/top/DNS - Autodiagnòstic/07 Delegació i glue
 
 ::DNS-081 Per què cal glue::[html]<p>Per què el pare necessita <code>dns1.sublin IN A 203.0.113.20</code> a més de l'NS?</p> {
-	=Perquè el nom de l'NS és dins de la zona delegada\: sense una IP inicial, per a trobar-lo caldria preguntar-li a ell mateix.#Correcte. El glue trenca eixa dependència circular.
+	=Per a poder trobar l'NS delegat.#Correcte. El glue trenca eixa dependència circular.
 	~Perquè tots els NS necessiten glue sempre.#No. Si l'NS fora <code>ns.proveidor.example</code> (fora de la zona), no caldria.
 	~Perquè el glue és la IP del web de <code>sublin</code>.#No. El glue és la IP del servidor DNS.
 	~Perquè BIND no admet NS sense A en el mateix fitxer.#És cert que BIND avisa, però el motiu és la resolució, no un caprici de BIND.
@@ -674,31 +674,31 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/07 Delegació i glue
 }
 
 ::DNS-082 Glue amb la IP equivocada::[html]<p>En el pare poses <code>dns1.subwin IN A 203.0.113.10</code> (la IP del pare/web) en lloc de <code>203.0.113.30</code>. Què passarà?</p> {
-	=Els resolutors preguntaran per <code>subwin</code> al servidor pare, que no és autoritatiu per a eixa zona\: la resolució fallarà.#Correcte. És una delegació coixa (lame).
 	~Funcionarà perquè el pare reenviarà la consulta.#No. El pare no té recursió ni reenviament.
 	~Funcionarà perquè l'A de <code>dns1</code> en la zona filla té la IP bona.#No. Per a llegir la zona filla primer cal arribar al servidor correcte.
 	~BIND detectarà l'error amb <code>named-checkconf -z</code>.#No. Per a BIND és una IP vàlida; no pot saber que no és la bona.
+	=Les consultes poden arribar al servidor equivocat i fallar.#Correcte. És una delegació coixa (lame).
 	####<p>Comprova sempre que la IP del glue (ADDITIONAL en la referència del pare) coincideix amb l'Elastic IP del fill.</p>
 }
 
 ::DNS-083 Delegació només en el fill::[html]<p>Has configurat perfectament <code>sublin</code> en el seu servidor, però no has afegit res a la zona del pare. Què passa?</p> {
-	=Des d'Internet ningú no pot descobrir el servidor de <code>sublin</code>\: el pare respon NXDOMAIN per a eixos noms.#Correcte. La delegació necessita les dues parts\: NS+glue en el pare i zona en el fill.
-	~Funciona perquè el servidor de <code>sublin</code> és autoritatiu.#No. Només funciona si li preguntes directament amb <code>@IP</code>.
 	~El pare descobreix la subzona automàticament.#No. DNS no té descobriment automàtic.
 	~Funcionarà quan es propague.#No. No hi ha res a propagar si el pare no publica la delegació.
+	=El pare no anuncia la subzona.#Correcte. La delegació necessita les dues parts\: NS+glue en el pare i zona en el fill.
+	~Funciona perquè el servidor de <code>sublin</code> és autoritatiu.#No. Només funciona si li preguntes directament amb <code>@IP</code>.
 	####<p><code>dig @IP_FILL</code> pot funcionar i la delegació no existir. Prova sempre la referència del pare i <code>+trace</code>.</p>
 }
 
 ::DNS-084 Forward no és delegació::[html]<p>Un company ha posat en el seu resolutor <code>zone "sublin..." \{ type forward; forwarders \{ 203.0.113.20; \}; \};</code> i des d'allí resol bé. Ha demostrat la delegació?</p> {
-	=No. Només ha demostrat que eixe resolutor sap on preguntar; Internet no en sap res.#Correcte. El reenviament és una ruta particular, no una publicació en la jerarquia.
+	~Sí, si fa la prova amb <code>+tcp</code>.#No. El transport no canvia el que es prova.
+	=No. Només eixe resolutor sap on preguntar.#Correcte. El reenviament és una ruta particular, no una publicació en la jerarquia.
 	~Sí. És equivalent a la delegació.#No. La delegació es publica amb NS i glue en el pare.
 	~Sí, si a més incrementa el serial.#No. El serial no té relació.
-	~Sí, si fa la prova amb <code>+tcp</code>.#No. El transport no canvia el que es prova.
 	####<p>Delegació (NS+glue en el pare) ≠ reenviament (<code>type forward</code>) ≠ zona secundària (<code>type secondary</code>).</p>
 }
 
 ::DNS-085 Lame delegation::[html]<p>Què és una delegació «coixa» (lame delegation)?</p> {
-	=Un NS de delegació que apunta a un servidor que no és autoritatiu per a la zona (no l'ha carregada o no és el seu).#Correcte. El resolutor pregunta i rep una resposta no autoritativa, un REFUSED o un SERVFAIL.
+	=L'NS apunta a un servidor no autoritatiu.#Correcte. El resolutor pregunta i rep una resposta no autoritativa, un REFUSED o un SERVFAIL.
 	~Una delegació sense TTL.#No.
 	~Una delegació amb un sol NS.#No. Pot ser poc robusta, però no és «lame».
 	~Una delegació per UDP però no per TCP.#No. Seria un problema de filtratge.
@@ -706,33 +706,33 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/07 Delegació i glue
 }
 
 ::DNS-086 Canvis en el pare::[html]<p>Després d'afegir NS i glue de <code>subwin</code> en el pare, què has de fer?</p> {
-	=Incrementar el serial, executar <code>named-checkconf -z</code> (o <code>named-checkzone</code>) i fer <code>systemctl reload named</code>.#Correcte. Valida, recarrega i comprova amb <code>dig @IP_PARE ... +norecurse</code>.
 	~Només guardar el fitxer\: BIND el llig automàticament.#No. BIND no rellig el fitxer fins que fas <code>reload</code>.
 	~Reiniciar la instància EC2.#No cal; i perdries temps.
 	~Demanar al professorat que ho publique en <code>netsx.es</code>.#No. La delegació de les subzones és en la teua zona, no en <code>netsx.es</code>.
+	=Incrementar el serial, validar i recarregar BIND.#Correcte. Valida, recarrega i comprova amb <code>dig @IP_PARE ... +norecurse</code>.
 	####<p>Cicle de canvi\: editar → serial+1 → validar → reload → comprovar amb dig.</p>
 }
 
 $CATEGORY: $course$/top/DNS - Autodiagnòstic/08 Seguretat, recursió i transferències
 
 ::DNS-087 Per què recursion no::[html]<p>Per què els DNS públics de la pràctica han de tindre <code>recursion no</code>?</p> {
-	=Per a no ser un resolutor obert que es puga usar en atacs d'amplificació o d'enverinament de memòria cau.#Correcte. Un autoritatiu públic només ha de respondre per les seues zones.
-	~Perquè així respon més ràpid.#Pot ser un efecte secundari, però no és el motiu.
 	~Perquè sense això no es poden fer transferències.#No. Són opcions independents.
 	~Perquè AWS ho exigeix.#No. És una bona pràctica de seguretat.
+	=Per a evitar que siga un resolutor obert.#Correcte. Un autoritatiu públic només ha de respondre per les seues zones.
+	~Perquè així respon més ràpid.#Pot ser un efecte secundari, però no és el motiu.
 	####<p>Evidència\: <code>dig @IP www.google.com A</code> → <code>status\: REFUSED</code> i «recursion requested but not available».</p>
 }
 
 ::DNS-088 allow-transfer global i de zona::[html]<p>En <code>named.conf.options</code> tens <code>allow-transfer \{ none; \};</code> i en la zona del pare <code>allow-transfer \{ 203.0.113.20; \};</code>. Qui pot fer AXFR de la zona del pare?</p> {
-	=Només 203.0.113.20\: l'opció de la zona té preferència sobre la global.#Correcte. La global és el valor per defecte per a les zones que no en diuen res.
+	~Només localhost.#No.
+	=Només <code>203.0.113.20</code>, segons la zona.#Correcte. La global és el valor per defecte per a les zones que no en diuen res.
 	~Ningú\: <code>none</code> global mana sobre tot.#No. L'opció dins de la zona la sobreescriu.
 	~Tothom\: les dues opcions s'anul·len.#No.
-	~Només localhost.#No.
 	####<p>Patró de la pràctica\: denegar globalment i autoritzar una IP concreta en cada zona.</p>
 }
 
 ::DNS-089 AXFR i IP privada::[html]<p>Autoritzes l'AXFR a l'Elastic IP de <code>sublin</code>, però des de <code>sublin</code> fas <code>dig @IP_PRIVADA_PARE nomcognom.netsx.es AXFR</code> i obtens «Transfer failed». Per què?</p> {
-	=Perquè dins de la VPC l'origen que veu el pare és la IP privada de <code>sublin</code>, no l'Elastic IP.#Correcte. Fes la prova contra l'Elastic IP o autoritza la IP privada.
+	=El pare veu com a origen la IP privada de <code>sublin</code>.#Correcte. Fes la prova contra l'Elastic IP o autoritza la IP privada.
 	~Perquè les IP privades no admeten TCP.#No.
 	~Perquè l'AXFR només funciona entre servidors Windows.#No.
 	~Perquè cal incrementar el serial abans.#No. El serial no autoritza transferències.
@@ -740,33 +740,33 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/08 Seguretat, recursió i transfer
 }
 
 ::DNS-090 Windows DNS\: recursió i transferències::[html]<p>On es controlen, en Windows DNS, la recursió i les transferències de zona?</p> {
-	=Recursió\: propietats del servidor → Opcions avançades → «Deshabilitar recursividad». Transferències\: propietats de la zona → pestanya Transferències de zona → només als servidors indicats.#Correcte.
 	~Totes dues en el Firewall de Windows.#No. El tallafoc controla ports, no el comportament del servei.
 	~Totes dues en el registre SOA.#No.
 	~En el Security Group d'AWS.#No. El SG filtra trànsit; no distingeix una consulta normal d'una recursiva.
+	=Recursió al servidor; AXFR a la zona.#Correcte.
 	####<p>BIND\: <code>recursion no;</code> i <code>allow-transfer</code>. Windows\: opcions avançades del servidor i pestanya de transferències de la zona.</p>
 }
 
 ::DNS-091 Security Group i tallafoc local::[html]<p>El SG permet UDP/53 i TCP/53, però les consultes des de fora tenen temps esgotat. BIND està actiu i escolta. Què revises?</p> {
-	=El tallafoc local (UFW o Windows Firewall)\: s'han de complir les dues condicions.#Correcte. El SG i el tallafoc local són filtres independents.
-	~El serial del SOA.#No. No afecta la connectivitat.
 	~El registre PTR de la IP.#No.
 	~Res\: és la propagació.#No. Una consulta directa a una IP no depén de cap propagació.
+	=El tallafoc local.#Correcte. El SG i el tallafoc local són filtres independents.
+	~El serial del SOA.#No. No afecta la connectivitat.
 	####<p>Ordre\: servei actiu → escolta (<code>ss</code>) → tallafoc local → Security Group → origen de la prova.</p>
 }
 
 $CATEGORY: $course$/top/DNS - Autodiagnòstic/09 Windows DNS
 
 ::DNS-092 Serial a Windows::[html]<p>Què passa amb el serial del SOA quan modifiques un registre en Windows DNS?</p> {
-	=Windows l'incrementa automàticament en cada canvi.#Correcte. Comprova-ho des d'una instància d'AWS amb <code>dig @IP_SUBWIN subwin.nomcognom.netsx.es SOA +norecurse</code> abans i després.
+	~El serial només canvia en reiniciar el servei.#No.
+	=El serial s'incrementa automàticament.#Correcte. Comprova-ho des d'una instància d'AWS amb <code>dig @IP_SUBWIN subwin.nomcognom.netsx.es SOA +norecurse</code> abans i després.
 	~S'ha d'incrementar manualment com en BIND.#No. En Windows és automàtic.
 	~Windows no usa serial.#No. Tota zona DNS té SOA amb serial.
-	~El serial només canvia en reiniciar el servei.#No.
 	####<p>Que el serial canvie no fa que els resolutors actualitzen\: això depén del TTL.</p>
 }
 
 ::DNS-093 Coherència NS i glue amb Windows::[html]<p>En la zona <code>subwin</code> (Windows) el registre <code>dns1</code> té la IP <code>203.0.113.30</code>, i en el pare el glue <code>dns1.subwin</code> té <code>203.0.113.20</code>. Quina afirmació és correcta?</p> {
-	=Hi ha una incoherència\: els resolutors aniran a 203.0.113.20 (BIND de <code>sublin</code>), que no és autoritatiu per a <code>subwin</code>.#Correcte. Cal corregir el glue en el pare i incrementar el serial.
+	=El glue apunta al servidor equivocat.#Correcte. Cal corregir el glue en el pare i incrementar el serial.
 	~És correcte\: mana l'A de la zona filla.#No. Per a arribar a la zona filla primer s'usa el glue del pare.
 	~És correcte si hi ha AXFR entre <code>sublin</code> i <code>subwin</code>.#No. L'AXFR no fa que <code>sublin</code> siga autoritatiu de <code>subwin</code>, llevat que el configures com a secundari.
 	~Windows corregeix el glue del pare automàticament.#No. Windows no pot modificar la zona del pare.
@@ -776,31 +776,31 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/09 Windows DNS
 $CATEGORY: $course$/top/DNS - Autodiagnòstic/10 Reflexió Certbot (puntuació 0)
 
 ::DNS-094 Certbot i DNS::[html]<p>[Reflexió, no puntua] Per què <code>certbot --apache -d www.nomcognom.netsx.es</code> falla si la delegació de <code>nomcognom.netsx.es</code> encara no està publicada?</p> {
-	=Perquè Let's Encrypt ha de resoldre el nom des d'Internet i connectar al port 80 de la IP que obtinga.#Correcte. La validació HTTP-01 depén del DNS públic.
 	~Perquè Certbot llig el fitxer <code>hosts</code> del servidor.#No. La validació la fa Let's Encrypt des de fora.
 	~Perquè Certbot necessita un registre MX.#No.
 	~Perquè Certbot només funciona amb Windows DNS.#No.
+	=Ha de resoldre el nom i arribar al web.#Correcte. La validació HTTP-01 depén del DNS públic.
 	####<p>Primer DNS públic correcte (<code>dig www.nomcognom.netsx.es A</code> des de fora), després HTTP pel port 80, i després el certificat.</p>
 }
 
 ::DNS-095 Ports per a HTTP-01::[html]<p>[Reflexió, no puntua] Quin port ha d'estar obert des d'Internet perquè funcione la validació HTTP-01?</p> {
-	=TCP/80.#Correcte. Let's Encrypt descarrega el repte per HTTP.
-	~Només TCP/443.#No. El repte HTTP-01 va pel port 80.
 	~UDP/53.#No. Això és per al DNS.
 	~TCP/22.#No. Això és SSH.
+	=TCP/80.#Correcte. Let's Encrypt descarrega el repte per HTTP.
+	~Només TCP/443.#No. El repte HTTP-01 va pel port 80.
 	####<p>La pràctica demana TCP/80 i TCP/443\: el 80 per al repte i la redirecció, i el 443 per a HTTPS.</p>
 }
 
 ::DNS-096 curl -k::[html]<p>[Reflexió, no puntua] Per què <code>curl -k https\://www.nomcognom.netsx.es</code> no prova que el certificat siga vàlid?</p> {
-	=Perquè <code>-k</code> ignora els errors de validació del certificat.#Correcte. Usa <code>curl -I https\://...</code> sense <code>-k</code>.
+	~Sí que ho prova.#No.
+	=Perquè ignora errors del certificat.#Correcte. Usa <code>curl -I https\://...</code> sense <code>-k</code>.
 	~Perquè <code>-k</code> força HTTP.#No.
 	~Perquè <code>-k</code> no resol el DNS.#No.
-	~Sí que ho prova.#No.
 	####<p>Una prova que ignora els errors no pot demostrar que no n'hi ha.</p>
 }
 
 ::DNS-097 DNS-01 i TXT::[html]<p>[Reflexió, no puntua] Quin registre DNS s'usa en el repte DNS-01 d'ACME?</p> {
-	=Un TXT en <code>_acme-challenge.www.nomcognom.netsx.es</code>.#Correcte. Per això cal entendre bé els TXT i la memòria cau.
+	=Un TXT en <code>_acme-challenge</code>.#Correcte. Per això cal entendre bé els TXT i la memòria cau.
 	~Un MX en <code>www</code>.#No.
 	~Un CNAME de <code>www</code> cap a <code>letsencrypt.org</code>.#No.
 	~Un PTR de l'Elastic IP.#No.
@@ -808,10 +808,10 @@ $CATEGORY: $course$/top/DNS - Autodiagnòstic/10 Reflexió Certbot (puntuació 0
 }
 
 ::DNS-098 CAA::[html]<p>[Reflexió, no puntua] Què fa un registre <code>CAA 0 issue "letsencrypt.org"</code>?</p> {
-	=Indica que només Let's Encrypt pot emetre certificats per al domini.#Correcte.
 	~Emet el certificat automàticament.#No. CAA no emet res.
 	~Instal·la el certificat en Apache.#No.
 	~Xifra les consultes DNS.#No.
+	=Autoritza Let's Encrypt.#Correcte.
 	####<p>Si poses CAA, ha de ser coherent amb l'autoritat de certificació que uses; si no, Certbot fallarà.</p>
 }
 
