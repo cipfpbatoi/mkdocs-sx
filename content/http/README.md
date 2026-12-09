@@ -1,11 +1,11 @@
 ---
 icon: material/book-open-variant
-description: Fonaments d'HTTP i desplegament progressiu d'Apache en AWS.
+description: Fonaments d'HTTP i desplegament progressiu d'Apache i IIS en AWS.
 ---
 
 # Fonaments del servei HTTP
 
-HTTP és el protocol que permet a un client sol·licitar recursos a un servidor web. En aquesta unitat estudiarem el protocol i construirem progressivament un servei amb Apache sobre la infraestructura d'AWS preparada en DNS.
+HTTP és el protocol que permet a un client sol·licitar recursos a un servidor web. En aquesta unitat estudiarem el protocol i construirem progressivament serveis amb Apache i IIS sobre la infraestructura d'AWS preparada en DNS.
 
 ## Itinerari de lectura
 
@@ -30,6 +30,6 @@ Les dues hores d'AF.5.2.x són una introducció guiada; el desplegament complet,
 
 ## Escenari de treball
 
-Reutilitza les màquines creades en DNS: el servidor Linux associat a `www.sublin.nomcognom.netsx.es` i el servidor Windows associat a `www.subwin.nomcognom.netsx.es`. Substitueix `nomcognom` pel nom assignat. Comprova els registres DNS i les IP públiques vigents. Instal·larem Apache en Linux; Windows servirà de client per a les comprovacions. Els dos noms representen màquines diferents: per provar diversos llocs en Apache cal afegir noms DNS que apunten a la IP del servidor Linux.
+Reutilitza les màquines creades en DNS: el servidor Linux associat a `www.sublin.nomcognom.netsx.es` i el servidor Windows associat a `www.subwin.nomcognom.netsx.es`. Substitueix `nomcognom` pel nom assignat. Comprova els registres DNS i les IP públiques vigents. Instal·larem Apache en Linux i IIS en Windows. Els dos noms representen màquines diferents: per provar diversos llocs en cada servidor cal afegir noms DNS en la subzona corresponent que apunten a la IP pública d’aquell servidor. Cada màquina també pot actuar com a client de l’altra.
 
 En AWS revisa els grups de seguretat: HTTP TCP/80 i HTTPS TCP/443 per als clients previstos, i SSH/RDP només des dels orígens d'administració autoritzats. Comprova també el tallafoc del sistema. No cal crear una instància nova.

@@ -91,7 +91,8 @@ nav:
         - "3. Accés i execució de codi": "http/fonaments/acces-i-codi.md"
         - "4. HTTPS i diagnòstic": "http/fonaments/https-i-diagnostic.md"
       - "Activitats formatives":
-        - "Desplegament progressiu d'Apache": "http/activitats-formatives/itinerari.md"
+        - "Desplegament progressiu d’Apache i IIS": "http/activitats-formatives/itinerari.md"
+        - "AF.5.2.6 — IIS en Windows Server": "http/activitats-formatives/iis-a-windows.md"
         - "AF.5.2.4 — Codi client, servidor i mòduls": "http/activitats-formatives/codi-client-servidor.md"
       - "Guies originals d’Apache i IIS":
         - "AF.5.2.x. Apache 2, instal·lat a Ubuntu Server 24.04, desplegat a AWS":
@@ -113,7 +114,7 @@ nav:
         - "AA-Q.5.3.4 – Configuració de la seguretat bàsica HTTP amb Apache 2": "http/practiques/aa-q.5.3.4-configuracio-de-la-seguretat-basica-http-amb-apache-2.md"
         - "AA-Q.5.3.5 – Configuració de HTTPS amb Apache 2 utilitzant certificats auto-signats": "http/practiques/aa-q.5.3.5-configuracio-de-https-amb-apache-2-utilitzant-certificats-auto-signats.md"
       - "Qualificables":
-        - "AA-Q.5.2.1 — Servidor web Apache": "http/qualificables/aa-q-5-2-1-servidor-web-apache.md"
+        - "AA-Q.5.2.1 — Servidors web Apache i IIS": "http/qualificables/aa-q-5-2-1-servidor-web-apache.md"
   - "SA06 · FTP":
       - "Píndoles formatives":
         - "UD05.01.- vsftpd, instal·lat a Ubuntu Server 24.04, desplegat a AWS":

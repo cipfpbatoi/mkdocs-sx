@@ -3,9 +3,9 @@ icon: material/hammer-wrench
 ---
 # Activitats formatives: desplegament progressiu
 
-Aquestes activitats són **sense qualificació**. Després de cada explicació, aplica el pas a la mateixa instància Linux d'AWS i prova'l des de Linux i des de la màquina Windows existent. Anota configuració, resultats i incidències per preparar l'entrega individual. Les dues hores guiades d'AF.5.2.x introdueixen C1–C4; completa la resta durant l'activitat d'aula.
+Aquestes activitats són **sense qualificació**. Després de cada explicació, aplica el pas a les instàncies Linux i Windows existents d’AWS, amb Apache i IIS respectivament, i comprova els serveis des dels dos sistemes. Anota configuració, resultats i incidències per preparar l'entrega individual. Les dues hores guiades d'AF.5.2.x introdueixen C1–C4; completa la resta durant l'activitat d'aula.
 
-Reutilitza també Windows Server per a provar la resolució i l’accés als llocs. La guia IIS es conserva per explorar el servei web de Windows; la configuració avaluable demanada se centra en Apache sobre Linux. Les guies originals detallades d’Apache i IIS estan disponibles en **Guies originals d’Apache i IIS**. Els enunciats anteriors es conserven com a material de consulta; l’única entrega qualificable és AA-Q.5.2.1. Les guies originals poden incloure noms i configuracions d’exemple anteriors: adapta-les a les màquines existents.
+Reutilitza també Windows Server per a instal·lar i configurar IIS en la subzona Windows. Les proves dels dos serveis formen part de la mateixa activitat qualificable. Les guies originals detallades d’Apache i IIS estan disponibles en **Guies originals d’Apache i IIS**. Els enunciats anteriors es conserven com a material de consulta; l’única entrega qualificable és AA-Q.5.2.1. Les guies originals poden incloure noms i configuracions d’exemple anteriors: adapta-les a les màquines existents.
 
 ## AF.5.1.x — Fonaments (2 h)
 
@@ -38,3 +38,7 @@ Segueix la [guia pas a pas de codi client, servidor i mòduls](codi-client-servi
 [Guia de certificats autosignats per a laboratori](../pindoles-formatives/readme/af.5.2.7-https-certificats-auto-signats.md).
 
 Segueix la guia [Web HTTPS amb Apache2 i Certbot](../../dns/pindoles-formatives/web-https-amb-apache2-i-certbot.md) adaptant-la als noms que apunten a Apache. Si la validació pública no és possible, consulta el professorat abans d'usar un certificat autosignat de laboratori i documenta la manca de confiança. Comprova nom, emissor, vigència, cadena i accés HTTPS des dels clients; comprova també el directori protegit. Justifica qualsevol redirecció d'HTTP a HTTPS i comprova la renovació del certificat quan siga aplicable.
+
+## AF.5.2.6 — IIS en la màquina Windows
+
+Segueix l'[activitat guiada d’IIS](iis-a-windows.md) en paral·lel amb els passos anteriors: instal·lació, llocs i bindings, accés, codi i HTTPS. Conserva les evidències de tots dos servidors per a l'activitat qualificable.
