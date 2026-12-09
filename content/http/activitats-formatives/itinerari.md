@@ -5,6 +5,8 @@ icon: material/hammer-wrench
 
 Aquestes activitats són **sense qualificació**. Després de cada explicació, aplica el pas a la mateixa instància Linux d'AWS i prova'l des de Linux i des de la màquina Windows existent. Anota configuració, resultats i incidències per preparar l'entrega individual. Les dues hores guiades d'AF.5.2.x introdueixen C1–C4; completa la resta durant l'activitat d'aula.
 
+Les guies originals detallades d’Apache i IIS estan disponibles en **Guies originals d’Apache i IIS**. Els enunciats anteriors es conserven com a material de consulta; l’única entrega qualificable és AA-Q.5.2.1. Les guies originals poden incloure noms i configuracions d’exemple anteriors: adapta-les a les màquines existents.
+
 ## AF.5.1.x — Fonaments (2 h)
 
 Explicació i preguntes sobre C1 servidors virtuals i `Host`; C2 identificació del lloc; C3 accés anònim i autenticat; C4 scripts de servidor i client; C5 connexions segures. Relaciona cada concepte amb els [fonaments](../README.md).
