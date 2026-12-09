@@ -92,6 +92,7 @@ nav:
         - "4. HTTPS i diagnòstic": "http/fonaments/https-i-diagnostic.md"
       - "Activitats formatives":
         - "Desplegament progressiu d'Apache": "http/activitats-formatives/itinerari.md"
+        - "AF.5.2.4 — Codi client, servidor i mòduls": "http/activitats-formatives/codi-client-servidor.md"
       - "Guies originals d’Apache i IIS":
         - "AF.5.2.x. Apache 2, instal·lat a Ubuntu Server 24.04, desplegat a AWS":
             - Presentació: "http/activitats-formatives/presentacio-original-apache.md"

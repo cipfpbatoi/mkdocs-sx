@@ -25,7 +25,7 @@ Lliura una memòria amb esquema de màquines i noms, configuració pertinent, de
 
 ## Rúbrica
 
-Cada criteri es valora de 0 a 4: **4** complet, correcte i justificat amb evidències; **3** correcte amb alguna omissió menor; **2** parcial o amb evidències insuficients; **1** intent amb errors importants; **0** absent. La qualificació sobre 10 és la suma de cada puntuació dividida per 4 i multiplicada pel seu pes.
+Cada criteri es valora de 0 a 4: **4** complet, correcte i justificat amb evidències; **3** correcte amb alguna omissió menor; **2** parcial o amb evidències insuficients; **1** intent amb errors importants; **0** absent. La qualificació sobre 10 s’obté sumant, per a cada criteri, la puntuació dividida per 4 i multiplicada pel pes percentual; divideix el resultat entre 10.
 
 | Criteri RA5 i evidència | Pes |
 | --- | ---: |

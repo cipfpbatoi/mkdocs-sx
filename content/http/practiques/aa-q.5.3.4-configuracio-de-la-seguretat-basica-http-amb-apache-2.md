@@ -4,6 +4,11 @@ icon: material/paperclip
 
 # 📎 AA-Q.5.3.4 – Configuració de la seguretat bàsica HTTP amb Apache 2
 
+!!! note "Enunciat anterior de consulta"
+
+    Aquest material es conserva com a referència. L’única entrega qualificable vigent és [AA-Q.5.2.1](../qualificables/aa-q-5-2-1-servidor-web-apache.md). Els noms, les adreces i les instruccions antigues s’han d’adaptar a l’escenari actual.
+
+
 #### **Objectiu de l’activitat**
 
 Configurar mecanismes bàsics de **seguretat HTTP** en un servidor Apache2 mitjançant **autenticació d’usuaris**, aplicant-los sobre **VirtualHosts i directoris virtuals (Alias)** prèviament creats, comprovant el correcte control d’accés als diferents recursos del servidor web.

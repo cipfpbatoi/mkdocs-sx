@@ -4,6 +4,11 @@ icon: material/paperclip
 
 # 📎 AA-Q.5.3.5 – Configuració de HTTPS amb Apache 2 utilitzant certificats auto-signats
 
+!!! note "Enunciat anterior de consulta"
+
+    Aquest material es conserva com a referència. L’única entrega qualificable vigent és [AA-Q.5.2.1](../qualificables/aa-q-5-2-1-servidor-web-apache.md). Els noms, les adreces i les instruccions antigues s’han d’adaptar a l’escenari actual.
+
+
 En l’activitat anterior **AA-Q.5.3.4 – Configuració de la seguretat bàsica HTTP amb Apache 2**, s’han desplegat i configurat diversos **VirtualHost** funcionant sobre **HTTP**, aplicant criteris bàsics de seguretat i organització del servei.
 
 En aquesta nova activitat, es planteja **una evolució natural del servei**, incorporant **HTTPS** mitjançant l’ús de **certificats auto-signats**, amb l’objectiu d’assegurar les comunicacions entre client i servidor i aprofundir en la configuració avançada del servidor web.
