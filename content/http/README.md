@@ -1,31 +1,35 @@
 ---
-icon: material/hammer-wrench
-description: Apache 2, instal·lat a Ubuntu Server 24.04, desplegat a AWS
+icon: material/book-open-variant
+description: Fonaments d'HTTP i desplegament progressiu d'Apache en AWS.
 ---
 
-# ⚒️ AF.5.2.x. Apache 2, instal·lat a Ubuntu Server 24.04, desplegat a AWS
+# Fonaments del servei HTTP
 
-## Introducció.
+HTTP és el protocol que permet a un client sol·licitar recursos a un servidor web. En aquesta unitat estudiarem el protocol i construirem progressivament un servei amb Apache sobre la infraestructura d'AWS preparada en DNS.
 
-Apache 2 HTTP Server és un servidor web de codi obert, que ens permet allotjar llocs web, tant estàtics com dinàmics.
+## Itinerari de lectura
 
-Apache 2 destaca per la seua arquitectura modular, flexibilitat en la configuració, suport a la seguretat i rendiment, essent àmpliament utilitzat per a publicar contingut a la web.
+| Capítol | Què aprendràs |
+| --- | --- |
+| [1. HTTP i la web](fonaments/http-i-web.md) | Funcionament, aplicacions, missatges i característiques del protocol. |
+| [2. Servidors virtuals](fonaments/servidors-virtuals.md) | Identificació de llocs per IP, port i nom; capçalera `Host`. |
+| [3. Accés i execució de codi](fonaments/acces-i-codi.md) | Accés anònim, autenticació, autorització i codi client i servidor. |
+| [4. HTTPS i diagnòstic](fonaments/https-i-diagnostic.md) | TLS, certificats, mòduls i comprovacions del servei. |
 
-## Configuració de la instància EC2.
+## Organització i metodologia
 
-Per a configurar el nostre servidor web Apache 2, haurem de:
+Després de l'explicació del professorat, segueix les activitats formatives sense qualificació i conserva les proves: cada pas amplia la configuració anterior. L'[activitat qualificable](qualificables/aa-q-5-2-1-servidor-web-apache.md) recull el treball individual i demana documentació i evidències pròpies.
 
-* [Configurar un grup de seguretat internet](https://app.gitbook.com/s/dcAEDgX05ILtqXlw2HAH/pindoles-formatives/configuracio-dels-grups-de-seguretat/configuracio-del-grup-de-seguretat-internet.), que permetrà l'accés a internet de la nostra instància EC2, per a la instal·lació de paquets.
-* [Configurar un grup de seguretat ssh-extern](https://app.gitbook.com/s/dcAEDgX05ILtqXlw2HAH/pindoles-formatives/configuracio-dels-grups-de-seguretat/configuracio-del-grup-de-seguretat-ssh-extern.), que permetrà l'accés SSH a la nostra instància EC2, des d'internet, per a efectuar les operacions de manteniment.
-* [Configurar un grup de seguretat http-https](https://app.gitbook.com/s/dcAEDgX05ILtqXlw2HAH/pindoles-formatives/configuracio-dels-grups-de-seguretat/configuracio-del-grup-de-seguretat-http-https.), que permetrà l'accés als ports tcp/80 (http) i tcp/443 (https) a la nostra instància, per servir les webs allotjades al mateix.
-* [Configurar una instància EC2](https://app.gitbook.com/s/dcAEDgX05ILtqXlw2HAH/pindoles-formatives/desplegament-duna-maquina-virtual-ubuntu-server-24.04-a-aws-academy) amb Ubuntu Server 2023, <mark style="background-color:yellow;">**nomenada Apache 2**</mark>, que aplique els grups de seguretat configurats en els punts anteriors.
-* Instal·lació i configuració del programari Apache 2.
+| Activitat | Duració prevista | Continguts |
+| --- | --- | --- |
+| AF.5.1.x — Exposició de continguts teòrics | 2 h | C1, C2, C3, C4 i C5 |
+| AF.5.2.x — Desplegament, configuració i prova del servei i dels clients HTTP en Linux i Windows | 2 h | C1, C2, C3 i C4 |
+| AA-Q.5.2.1 — Activitat d'aula | 14 h | Instal·lació, configuració i comprovació del servidor web; documentació i evidències individuals |
 
-Els primers 4 punts podem fer-los seguint les instruccions dels enllaços de cada un dels paràgrafs.
+Les dues hores d'AF.5.2.x són una introducció guiada; el desplegament complet, inclòs HTTPS, es consolida en les 14 hores de l'activitat avaluable.
 
-En les pàgines adients s'explicarà la instal·lació i configuració del servidor web Apache 2:
+## Escenari de treball
 
-* [Instal·lació del servei Apache 2](pindoles-formatives/readme/ud04.01.01.-instal-lacio-del-servei..md).
-* [Localització dels fitxers de configuració](pindoles-formatives/readme/ud04.01.02.-fitxers-de-configuracio..md).
-* [Configuració de directoris virtuals](pindoles-formatives/readme/ud04.01.04.-directoris-virtuals..md).
-* [Configuració de hosts virtuals](pindoles-formatives/readme/ud04.01.05.-hosts-virtuals..md).
+Reutilitza les màquines creades en DNS: el servidor Linux associat a `www.sublin.nomcognom.netsx.es` i el servidor Windows associat a `www.subwin.nomcognom.netsx.es`. Substitueix `nomcognom` pel nom assignat. Comprova els registres DNS i les IP públiques vigents. Instal·larem Apache en Linux; Windows servirà de client per a les comprovacions. Els dos noms representen màquines diferents: per provar diversos llocs en Apache cal afegir noms DNS que apunten a la IP del servidor Linux.
+
+En AWS revisa els grups de seguretat: HTTP TCP/80 i HTTPS TCP/443 per als clients previstos, i SSH/RDP només des dels orígens d'administració autoritzats. Comprova també el tallafoc del sistema. No cal crear una instància nova.
