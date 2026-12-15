@@ -1,9 +1,15 @@
 ---
 icon: material/hammer-wrench
-description: Servei ftp, instal·lat a Windows Server 2023, desplegat a AWS.
+description: Servei ftp, instal·lat a Windows Server 2022, desplegat a AWS.
 ---
 
-# ⚒ UD05.02.- servei FTP, instal·lat a Windows Server 2023, desplegat a AWS
+# ⚒ UD05.02.- servei FTP, instal·lat a Windows Server 2022, desplegat a AWS
+
+!!! tip "Windows Server 2025"
+
+    Les guies usen Windows Server 2022 com a base d'avaluació. Si vols,
+    practica també amb Windows Server 2025: molts procediments són similars,
+    però consulta la documentació actual de Microsoft per a les diferències.
 
 ## Introducció.
 

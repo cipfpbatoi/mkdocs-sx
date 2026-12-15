@@ -54,10 +54,10 @@ Al fitxer, respectant el format, haurem d'incloure els paràmetres de configurac
 
 ```editorconfig
 default-lease-time 600;
-max-lease-time 7200;
+max-lease-time 700;
 
 subnet 192.168.0.0 netmask 255.255.255.0 {
- range 192.168.0.150 192.168.0.175;
+ range 192.168.0.100 192.168.0.200;
  option routers 192.168.0.1;
  option domain-name-servers 8.8.8.8, 8.8.4.4;
  option domain-name "aula.local";

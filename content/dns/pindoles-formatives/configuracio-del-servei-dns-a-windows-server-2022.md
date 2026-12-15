@@ -5,6 +5,12 @@ description: Configuració a AWS de la subzona Windows subwin.nomcognom.netsx.es
 
 # ⚒️ Configuració d'una subzona DNS amb Windows Server 2022
 
+!!! tip "Windows Server 2025"
+
+    Les guies usen Windows Server 2022 com a base d'avaluació. Si vols,
+    practica també amb Windows Server 2025: molts procediments són similars,
+    però consulta la documentació actual de Microsoft per a les diferències.
+
 Aquesta píndola configura el servidor fill **`subwin.nomcognom.netsx.es`** en una EC2 Windows Server. És equivalent a la subzona Linux, però usa el rol DNS de Windows.
 
 ## 1. Infraestructura AWS

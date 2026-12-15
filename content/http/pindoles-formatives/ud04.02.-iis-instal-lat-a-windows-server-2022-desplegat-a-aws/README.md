@@ -5,6 +5,12 @@ description: IIS, instal·lat a Windows server 2022, desplegat a AWS
 
 # ⚒ UD04.02.- IIS, instal·lat a Windows server 2022, desplegat a AWS
 
+!!! tip "Windows Server 2025"
+
+    Les guies usen Windows Server 2022 com a base d'avaluació. Si vols,
+    practica també amb Windows Server 2025: molts procediments són similars,
+    però consulta la documentació actual de Microsoft per a les diferències.
+
 ## Introducció.
 
 Internet Information Server és un servidor web propietari de Microsoft, que ens permet allotjar llocs web, tant estàtics com dinàmics.&#x20;

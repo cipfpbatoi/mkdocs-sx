@@ -122,7 +122,7 @@ nav:
             - "UD05.01.01.- Instal·lació del servei.": "ftp/pindoles-formatives/readme/ud05.01.01.-instal-lacio-del-servei..md"
             - "UD05.01.02.- Configuració d'accés anònim.": "ftp/pindoles-formatives/readme/ud05.01.02.-configuracio-dacces-anonim..md"
             - "UD05.01.03.- Configuració d'accés amb usuari del s.o.": "ftp/pindoles-formatives/readme/ud05.01.03.-configuracio-dacces-amb-usuari-del-s.o..md"
-        - "UD05.02.- servei FTP, instal·lat a Windows Server 2023, desplegat a AWS":
+        - "UD05.02.- servei FTP, instal·lat a Windows Server 2022, desplegat a AWS":
             - Presentació: "ftp/pindoles-formatives/ud05.02.-servei-ftp-instal-lat-a-windows-server-2023-desplegat-a-aws/README.md"
             - "UD05.02.01.- Instal·lació del servei.": "ftp/pindoles-formatives/ud05.02.-servei-ftp-instal-lat-a-windows-server-2023-desplegat-a-aws/ud05.02.01.-instal-lacio-del-servei..md"
             - "UD05.02.02.- Configuració d'accés anònim.": "ftp/pindoles-formatives/ud05.02.-servei-ftp-instal-lat-a-windows-server-2023-desplegat-a-aws/ud05.02.02.-configuracio-dacces-anonim..md"
@@ -156,7 +156,7 @@ not_in_nav: |
 site_url: https://cipfpbatoi.github.io/mkdocs-sx/
 repo_url: https://github.com/cipfpbatoi/mkdocs-sx
 repo_name: cipfpbatoi/mkdocs-sx
-edit_uri: ""   # el contingut s'edita a GitBook, no ací
+edit_uri: ""
 copyright: Arturo Candela · CIPFP Batoi
 
 theme:

@@ -1,9 +1,15 @@
 ---
 icon: material/hammer-wrench
-description: Configuració del servei DHCP a Windows Server 2023
+description: Configuració del servei DHCP a Windows Server 2022
 ---
 
 # ⚒ Configuració del servei DHCP a Windows Server 2022
+
+!!! tip "Windows Server 2025"
+
+    Les guies usen Windows Server 2022 com a base d'avaluació. Si vols,
+    practica també amb Windows Server 2025: molts procediments són similars,
+    però consulta la documentació actual de Microsoft per a les diferències.
 
 Partim d'una màquina virtual, amb un sistema operatiu basat a Windows Server 2022, i que té configurades dues interfícies de xarxa:
 
