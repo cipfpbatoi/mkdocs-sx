@@ -11,7 +11,7 @@ Comprova el registre DNS, la IP pública, els grups de seguretat d'AWS i el tall
 
 ## 2. Llocs i identificació
 
-Crea dos directoris amb pàgines `index.html` diferents. En IIS Manager, en **Sites → Add Website**, crea dos llocs amb el camí físic corresponent, port 80 i noms de host diferents. Utilitza `www.subwin.nomcognom.netsx.es` i, per exemple, `lloc2.subwin.nomcognom.netsx.es`; publica tots dos noms en DNS cap a la IP pública de Windows. Revisa els bindings del lloc predeterminat per evitar conflictes. Comprova cada nom amb navegador i `curl`, i compara una prova amb `curl --resolve nom:80:IP http://nom/` amb una consulta normal. Explica per què la primera no prova DNS.
+Crea dos directoris amb pàgines `index.html` diferents. En IIS Manager, en **Sites → Add Website**, crea dos llocs amb el camí físic corresponent, port 80 i noms de host diferents. Utilitza `www.subwin.nomcognom.netsx.es` i, per exemple, `prova2.subwin.nomcognom.netsx.es`; publica tots dos noms en DNS cap a la IP pública de Windows. Revisa els bindings del lloc predeterminat per evitar conflictes. Comprova cada nom amb navegador i `curl`, i compara una prova amb `curl --resolve nom:80:IP http://nom/` amb una consulta normal. Explica per què la primera no prova DNS.
 
 ## 3. Accés públic i protegit
 

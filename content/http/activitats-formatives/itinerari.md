@@ -21,7 +21,7 @@ Comprova els noms i IP de les màquines existents, els ports 80/443 en AWS i el 
 
 Guies detallades: [lloc per defecte](../pindoles-formatives/readme/ud04.01.03.-virtualhost-per-defecte-000-default.conf.md), [directoris virtuals](../pindoles-formatives/readme/ud04.01.04.-directoris-virtuals..md) i [hosts virtuals](../pindoles-formatives/readme/ud04.01.05.-hosts-virtuals..md).
 
-Utilitza `www.sublin.nomcognom.netsx.es` per a un lloc i crea un segon nom, per exemple `lloc2.sublin.nomcognom.netsx.es`, apuntant tots dos a la IP pública del servidor Linux. Crea dos directoris amb pàgines identificables i dos fitxers `VirtualHost` a `sites-available`, amb `ServerName` i `DocumentRoot` propis. Habilita'ls amb `a2ensite`, comprova la sintaxi i recarrega Apache. Consulta els dos noms des de Linux i Windows. Compara `curl --resolve nom:80:IP http://nom/` per a cadascun i explica com canvia la resposta segons `Host`. Revisa també el lloc per defecte amb `apache2ctl -S`.
+Utilitza `www.sublin.nomcognom.netsx.es` per a un lloc i crea un segon nom, per exemple `prova2.sublin.nomcognom.netsx.es`, apuntant tots dos a la IP pública del servidor Linux. Crea dos directoris amb pàgines identificables i dos fitxers `VirtualHost` a `sites-available`, amb `ServerName` i `DocumentRoot` propis. Habilita'ls amb `a2ensite`, comprova la sintaxi i recarrega Apache. Consulta els dos noms des de Linux i Windows. Compara `curl --resolve nom:80:IP http://nom/` per a cadascun i explica com canvia la resposta segons `Host`. Revisa també el lloc per defecte amb `apache2ctl -S`.
 
 ## AF.5.2.3 — Accés anònim i autenticat
 

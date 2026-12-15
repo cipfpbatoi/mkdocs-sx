@@ -3,7 +3,7 @@ icon: material/hammer-wrench
 ---
 # AF.5.2.4 — Codi client, codi servidor i mòduls
 
-**Sense qualificació.** Parteix del primer lloc virtual configurat en Linux. Substitueix `/var/www/lloc1/html` pel seu `DocumentRoot` real. El professorat explica primer on s'executa cada fragment.
+**Sense qualificació.** Parteix del primer lloc virtual configurat en Linux. Substitueix `/var/www/prova1/html` pel seu `DocumentRoot` real. El professorat explica primer on s'executa cada fragment.
 
 ## 1. JavaScript al navegador
 
